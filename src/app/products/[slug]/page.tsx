@@ -9,7 +9,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const { slug } = await params;
   const supabase = await createSupabaseServerClient();
   const { data: product, error } = await supabase.from("products")
-    .select("id,name,slug,description,price,unit,stock,image_path,tags,is_available,category_id")
+    .select("id,name,slug,description,price,unit,stock,image_path,gallery_images,rating,rating_count,tags,is_available,category_id")
     .eq("slug", slug).eq("is_available", true).maybeSingle();
   if (error || !product) notFound();
 
@@ -32,7 +32,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             <div className="overflow-hidden rounded-[20px] bg-[#eff9f7]">
               {product.image_path ? <img src={product.image_path} alt={product.name} className="aspect-square w-full object-cover" /> : <div className="grid aspect-square place-items-center text-7xl font-black text-[#8ddbd4]">P</div>}
             </div>
-            <p className="mt-2 text-center text-[10px] text-[#91a29f]">Product image</p>
+            <p className="mt-2 text-center text-[10px] text-[#91a29f]">Product photos</p>
+            {Array.isArray(product.gallery_images) && product.gallery_images.length > 0 && <div className="mt-3 grid grid-cols-4 gap-2">{product.gallery_images.map((url: string, index: number)=><a key={url} href={url} target="_blank" rel="noreferrer" className="overflow-hidden rounded-xl border border-[#e1eeec]"><img src={url} alt={`${product.name} photo ${index + 2}`} className="aspect-square w-full object-cover" /></a>)}</div>}
           </div>
           <div className="flex flex-col py-1 sm:py-3">
             {category?.name && <p className="text-[10px] font-black uppercase tracking-[.18em] text-[#168d87]">{category.name}</p>}
@@ -47,10 +48,15 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             <Link href={`/ask-ai?ask=${encodeURIComponent(`Tell me about ${product.name}. Is it available and what are its details?`)}`} className="mt-3 inline-flex w-fit items-center gap-2 text-xs font-bold text-[#087f7b]">Ask AWA AI about this product ↗</Link>
           </div>
         </section>
-        <section className="mt-6 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-[20px] border border-[#e1eeec] bg-white p-5"><h2 className="text-sm font-extrabold">Photos</h2><p className="mt-2 text-xs leading-5 text-[#81938f]">Only the main product photo is currently available. More gallery photos can be added when the store supports multiple product images.</p></div>
-          <div className="rounded-[20px] border border-[#e1eeec] bg-white p-5"><h2 className="text-sm font-extrabold">Customer ratings</h2><p className="mt-2 text-xs leading-5 text-[#81938f]">No verified customer ratings are available yet.</p></div>
-        </section>
+        {(Array.isArray(product.gallery_images) && product.gallery_images.length > 0) || product.rating != null ? <section className="mt-6 grid gap-4 sm:grid-cols-2">
+          <div className="rounded-[20px] border border-[#e1eeec] bg-white p-5"><h2 className="text-sm font-extrabold">Photos</h2><p className="mt-2 text-xs leading-5 text-[#81938f]">{(product.gallery_images ?? []).length > 0 ? `${product.gallery_images.length + (product.image_path ? 1 : 0)} product photos` : "Main product photo"}</p></div>
+          {product.rating != null && <div className="rounded-[20px] border border-[#e1eeec] bg-white p-5"><h2 className="text-sm font-extrabold">Customer ratings</h2><p className="mt-2 text-2xl font-black text-[#087f7b]">★ {Number(product.rating).toFixed(1)} <span className="text-xs font-semibold text-[#81938f]">/ 5</span></p><p className="mt-1 text-xs text-[#81938f]">Based on {product.rating_count ?? 0} ratings</p></div>}
+        </section> : null}
+      </div>
+    </main>
+  );
+}
+
       </div>
     </main>
   );
