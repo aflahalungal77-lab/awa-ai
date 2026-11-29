@@ -31,6 +31,7 @@ export default function ProductCatalog({ featuredOnly = false }: { featuredOnly?
 
   useEffect(() => {
     try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch { /* Cart still works for this page session. */ }
+    window.dispatchEvent(new Event("praymart-cart-updated"));
   }, [cart]);
 
   useEffect(() => {
@@ -160,7 +161,7 @@ export default function ProductCatalog({ featuredOnly = false }: { featuredOnly?
       )}
 
       {cartItems.length > 0 && (
-        <div className="pray-panel mt-7 flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <div id="cart" className="pray-panel mt-7 flex scroll-mt-24 flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div><p className="text-sm font-extrabold">Your cart · {cartCount} items</p><p className="mt-1 text-xs text-[var(--muted)]">{cartItems.map((item) => `${item.product.name} × ${item.quantity}`).join(" · ")}</p></div>
           <div className="flex items-center justify-between gap-4 sm:justify-end"><span className="text-lg font-black">₹{cartTotal.toFixed(2)}</span><button type="button" onClick={checkout} disabled={!whatsappNumber} className="pray-button px-5 py-3 text-xs disabled:opacity-40">{whatsappNumber ? "Order on WhatsApp ↗" : "WhatsApp not set"}</button></div>
         </div>
