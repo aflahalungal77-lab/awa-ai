@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 
 type Category = { id: string; name: string; slug: string };
 type Product = {
-  id: string; name: string; description: string | null; price: number;
+  id: string; slug: string; name: string; description: string | null; price: number;
   unit: string; stock: number; image_path: string | null; category_id: string | null;
 };
 type CartEntry = { product: Product; quantity: number };
@@ -125,25 +125,24 @@ export default function ProductCatalog({ featuredOnly = false }: { featuredOnly?
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
           {visibleProducts.map((product) => {
             const quantity = cart[product.id]?.quantity ?? 0;
-            const askHref = `/ask-ai?ask=${encodeURIComponent(`Tell me about ${product.name}. Is it available and what are its details?`)}`;
+            const detailHref = `/products/${encodeURIComponent(product.slug)}`;
             return (
-              <article key={product.id} className="pray-product-card group">
-                <Link href={askHref} aria-label={`Ask about ${product.name}`} className="block">
-                  <div className="pray-product-image relative aspect-[.86] overflow-hidden">
+              <article key={product.id} className="pray-product-card group overflow-hidden rounded-[17px] border border-[#e1eeec] bg-white shadow-[0_4px_16px_rgba(20,70,65,.045)] transition duration-200 hover:-translate-y-0.5 hover:border-[#b9e8e1] hover:shadow-[0_12px_26px_rgba(20,100,92,.09)]">
+                <Link href={detailHref} aria-label={`View ${product.name}`} className="block">
+                  <div className="pray-product-image relative aspect-[1.12] overflow-hidden">
                     {product.image_path ? <img src={product.image_path} alt={product.name} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.035]" /> : <div className="grid h-full place-items-center text-5xl font-black text-[#8ddbd4]">P</div>}
                     {product.stock <= 0 && <span className="absolute bottom-2 left-2 rounded-full bg-[#142c2a] px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide text-white">Sold out</span>}
                   </div>
-                  <div className="px-3 pb-2 pt-3 sm:px-3.5">
-                    <h3 className="line-clamp-2 min-h-9 text-xs font-semibold leading-4 text-[#243b39] sm:text-sm">{product.name}</h3>
-                    <p className="mt-2 text-base font-black tracking-tight text-[#102321] sm:text-lg">₹{Number(product.price).toLocaleString("en-IN")} <span className="text-[10px] font-medium text-[var(--muted)]">/ {product.unit}</span></p>
+                  <div className="px-3 pb-2 pt-2.5 sm:px-3.5">
+                    <h3 className="line-clamp-1 text-xs font-bold leading-4 text-[#243b39] sm:text-sm">{product.name}</h3>
+                    <p className="mt-1.5 text-base font-black tracking-tight text-[#102321] sm:text-lg">₹{Number(product.price).toLocaleString("en-IN")} <span className="text-[10px] font-medium text-[var(--muted)]">/ {product.unit}</span></p>
                     {product.stock > 0 && <p className="mt-1.5 flex items-center gap-1.5 text-[10px] font-semibold text-[#18856f]"><span className="h-1.5 w-1.5 rounded-full bg-[#36b991]" /> Available</p>}
                   </div>
                 </Link>
-                <div className="grid grid-cols-2 gap-1.5 px-2.5 pb-3 sm:gap-2 sm:px-3">
-                  <button type="button" onClick={() => addToCart(product)} disabled={product.stock < 1 || quantity >= product.stock} className="rounded-full bg-[#122a28] px-2 py-2.5 text-[10px] font-extrabold text-white transition hover:bg-[#087f7b] disabled:cursor-not-allowed disabled:bg-[#dce8e6] disabled:text-[#72817f] sm:text-xs">
-                    {quantity > 0 ? `In cart · ${quantity}` : product.stock < 1 ? "Sold out" : "Add to cart +"}
+                <div className="px-2.5 pb-2.5 sm:px-3">
+                  <button type="button" onClick={() => addToCart(product)} disabled={product.stock < 1 || quantity >= product.stock} className="w-full rounded-full bg-[#122a28] px-3 py-2 text-[10px] font-extrabold text-white transition hover:bg-[#087f7b] disabled:cursor-not-allowed disabled:bg-[#dce8e6] disabled:text-[#72817f] sm:py-2.5 sm:text-xs">
+                    {quantity > 0 ? `Added · ${quantity}  +` : product.stock < 1 ? "Sold out" : "Add to cart +"}
                   </button>
-                  <Link href={askHref} className="pray-product-action flex items-center justify-center px-2 py-2.5 text-[10px] font-bold sm:text-xs">Ask AI ↗</Link>
                 </div>
                 {quantity > 0 && <div className="flex items-center justify-between border-t border-[#edf3f2] px-3 py-2 text-xs">
                   <span className="font-semibold text-[var(--muted)]">₹{(Number(product.price) * quantity).toFixed(2)}</span>
