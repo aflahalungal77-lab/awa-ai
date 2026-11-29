@@ -14,10 +14,13 @@ type Product = {
   category_id: string | null;
 };
 type Message = { role: "user" | "assistant"; content: string };
+type CartLine = { product: Product; quantity: number };
 
 export default function Storefront() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
+  const [cart, setCart] = useState<Record<string, CartLine>>({});
+  const [whatsappNumber, setWhatsappNumber] = useState("");
   const [messages, setMessages] = useState<Message[]>([
     { role: "assistant", content: "Hi! I'm AWA AI. Ask me about products, prices or availability." },
   ]);
@@ -35,10 +38,32 @@ export default function Storefront() {
       .then((data) => {
         setCategories(data.categories ?? []);
         setProducts(data.products ?? []);
+        setWhatsappNumber(data.settings?.whatsapp_number ?? "");
       })
       .catch((err) => setError(err.message))
       .finally(() => setCatalogLoading(false));
   }, []);
+
+  const cartItems = Object.values(cart);
+  const cartTotal = cartItems.reduce((sum, item) => sum + Number(item.product.price) * item.quantity, 0);
+
+  function changeQuantity(product: Product, delta: number) {
+    setCart((current) => {
+      const next = { ...current };
+      const quantity = (next[product.id]?.quantity ?? 0) + delta;
+      if (quantity <= 0) delete next[product.id];
+      else if (quantity <= product.stock) next[product.id] = { product, quantity };
+      return next;
+    });
+  }
+
+  function checkout() {
+    if (!whatsappNumber || !cartItems.length) return;
+    const lines = cartItems.map(({ product, quantity }) => `${product.name} x ${quantity} = ₹${(Number(product.price) * quantity).toFixed(2)}`);
+    const text = `Hello! I would like to place an order:\\n${lines.join("\\n")}\\n\\nTotal: ₹${cartTotal.toFixed(2)}`;
+    const phone = whatsappNumber.replace(/\\D/g, "");
+    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+  }
 
   async function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -94,11 +119,12 @@ export default function Storefront() {
                     {product.description && <p className="mt-1 line-clamp-2 text-xs leading-5 text-[var(--muted)]">{product.description}</p>}
                     <div className="mt-3 flex items-center justify-between">
                       <span className="font-semibold">₹{Number(product.price).toLocaleString("en-IN")} <span className="text-xs font-normal text-[var(--muted)]">/ {product.unit}</span></span>
-                      <span className="text-xs text-[var(--muted)]">{product.stock > 0 ? `${product.stock} available` : "Out of stock"}</span>
+                      <div className="flex items-center gap-2"><span className="text-xs text-[var(--muted)]">{product.stock > 0 ? `${product.stock} available` : "Out of stock"}</span><button disabled={product.stock < 1} onClick={() => changeQuantity(product, 1)} className="rounded-lg bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--accent)] disabled:opacity-40">Add</button></div>
                     </div>
                   </article>
                 )) : <div className="rounded-2xl border border-dashed border-[var(--line)] p-6 text-sm text-[var(--muted)] sm:col-span-2">No products have been added yet. The owner can add products from the dashboard.</div>}
             </div>
+            {cartItems.length > 0 && <div className="mt-5 rounded-2xl border border-[var(--line)] bg-white p-4"><div className="flex items-center justify-between"><h2 className="font-semibold">Your cart</h2><span className="text-sm font-semibold">₹{cartTotal.toFixed(2)}</span></div><div className="mt-3 space-y-2">{cartItems.map(({product,quantity})=><div key={product.id} className="flex items-center justify-between text-sm"><span>{product.name}</span><div className="flex items-center gap-3"><button onClick={()=>changeQuantity(product,-1)} aria-label={`Remove one ${product.name}`}>−</button><span>{quantity}</span><button onClick={()=>changeQuantity(product,1)} disabled={quantity >= product.stock} aria-label={`Add one ${product.name}`}>+</button></div></div>)}</div><button onClick={checkout} disabled={!whatsappNumber} className="mt-4 w-full rounded-xl bg-[var(--accent)] px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">{whatsappNumber ? "Checkout on WhatsApp" : "WhatsApp checkout not configured"}</button></div>}
             {error && <p className="mt-3 text-xs text-amber-700">{error}</p>}
           </div>
 
