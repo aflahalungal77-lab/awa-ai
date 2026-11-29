@@ -1,16 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 
-const requestSchema = z.object({
-  message: z.string().trim().min(1).max(1200),
-  history: z.array(z.object({
-    role: z.enum(["user", "assistant"]),
-    content: z.string().max(2000),
-  })).max(12).optional().default([]),
-});
 
 type Product = {
   name: string;
@@ -23,7 +15,14 @@ type Product = {
 
 export async function POST(request: NextRequest) {
   try {
-    const body = requestSchema.parse(await request.json());
+    const raw = await request.json();
+    const message = typeof raw?.message === "string" ? raw.message.trim() : "";
+    const history = Array.isArray(raw?.history) ? raw.history : [];
+    if (!message || message.length > 1200 || history.length > 12 || history.some((item: any) =>
+      !item || !["user", "assistant"].includes(item.role) || typeof item.content !== "string" || item.content.length > 2000
+    )) {
+      return NextResponse.json({ error: "Please send a valid message (maximum 1,200 characters)." }, { status: 400 });
+    }
     const apiKey = process.env.OPENROUTER_API_KEY;
     const model = process.env.OPENROUTER_MODEL;
     if (!apiKey || !model) {
@@ -71,8 +70,8 @@ Catalogue: ${JSON.stringify(catalogue)}`;
         max_tokens: 700,
         messages: [
           { role: "system", content: systemPrompt },
-          ...body.history,
-          { role: "user", content: body.message },
+          ...history,
+          { role: "user", content: message },
         ],
       }),
       signal: AbortSignal.timeout(25000),
@@ -93,9 +92,6 @@ Catalogue: ${JSON.stringify(catalogue)}`;
       headers: { "Cache-Control": "no-store" },
     });
   } catch (error) {
-    if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: "Please send a valid message (maximum 1,200 characters)." }, { status: 400 });
-    }
     console.error("Chat API error:", error);
     return NextResponse.json({ error: "Unable to process your message right now." }, { status: 500 });
   }
