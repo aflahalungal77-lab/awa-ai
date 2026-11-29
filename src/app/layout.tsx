@@ -2,9 +2,13 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "AWA AI — AI Business Assistant",
-  description: "A smart AI shopping assistant for modern businesses.",
-  applicationName: "AWA AI",
+  title: {
+    default: "Praymart | Everyday shopping, made easy",
+    template: "%s | Praymart",
+  },
+  description: "Discover everyday favourites at Praymart. Browse products or ask our AI shopping assistant.",
+  applicationName: "Praymart",
+  themeColor: "#63eeee",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
