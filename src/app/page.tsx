@@ -20,7 +20,7 @@ export default function HomePage() {
           <h1 className="max-w-2xl text-5xl font-semibold leading-[1.08] tracking-tight sm:text-6xl">A smarter way to help customers <span className="text-[var(--accent)]">choose.</span></h1>
           <p className="mt-6 max-w-xl text-base leading-7 text-[var(--muted)]">AWA AI brings your products, business knowledge and customer conversations together in one simple shopping assistant.</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <span className="rounded-xl bg-[var(--accent)] px-5 py-3 text-sm font-semibold text-white">Coming together, one step at a time</span>
+            <a href="/storefront" className="rounded-xl bg-[var(--accent)] px-5 py-3 text-sm font-semibold text-white">Open customer storefront</a><a href="/owner/login" className="rounded-xl border border-[var(--line)] bg-white px-5 py-3 text-sm font-semibold">Owner login</a>
           </div>
         </div>
 
