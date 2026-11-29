@@ -24,6 +24,12 @@ export default function Storefront() {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const initialAsk = params.get("ask");
+    if (initialAsk) setMessage(initialAsk);
+  }, []);
+
+  useEffect(() => {
     fetch("/api/catalog")
       .then(async (res) => { if (!res.ok) throw new Error("Catalogue is not available yet."); return res.json(); })
       .then((data) => {
