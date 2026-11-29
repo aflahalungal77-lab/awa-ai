@@ -68,6 +68,22 @@ export default function ProductManager() {
     else await load();
   }
 
+  async function editProduct(product: Product) {
+    const nextName = window.prompt("Product name", product.name);
+    if (nextName === null) return;
+    const nextPriceText = window.prompt("Price (INR)", String(product.price));
+    if (nextPriceText === null) return;
+    const nextStockText = window.prompt("Stock quantity", String(product.stock));
+    if (nextStockText === null) return;
+    const nextPrice = Number(nextPriceText);
+    const nextStock = Number(nextStockText);
+    if (!nextName.trim() || !Number.isFinite(nextPrice) || nextPrice < 0 || !Number.isInteger(nextStock) || nextStock < 0) {
+      setError("Enter a valid name, price and whole-number stock quantity."); return;
+    }
+    const { error: updateError } = await supabase.from("products").update({ name: nextName.trim(), price: nextPrice, stock: nextStock }).eq("id", product.id);
+    if (updateError) setError(updateError.message); else await load();
+  }
+
   async function deleteProduct(id: string) {
     if (!window.confirm("Delete this product?")) return;
     const { error: deleteError } = await supabase.from("products").delete().eq("id", id);
@@ -96,7 +112,7 @@ export default function ProductManager() {
         <div className="mt-7 space-y-3">
           {products.map(product=><article key={product.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-white p-4">
             <div className="flex items-center gap-3"><div><h2 className="font-semibold">{product.name}</h2><p className="mt-1 text-xs text-[var(--muted)]">₹{Number(product.price).toFixed(2)} · {product.stock} {product.unit}</p></div></div>
-            <div className="flex gap-2"><button onClick={()=>void toggleAvailability(product)} className="rounded-lg border border-[var(--line)] px-3 py-2 text-xs">{product.is_available ? "Mark unavailable" : "Make available"}</button><button onClick={()=>void deleteProduct(product.id)} className="rounded-lg border border-red-200 px-3 py-2 text-xs text-red-600">Delete</button></div>
+            <div className="flex gap-2"><button onClick={()=>void editProduct(product)} className="rounded-lg border border-[var(--line)] px-3 py-2 text-xs">Edit</button><button onClick={()=>void toggleAvailability(product)} className="rounded-lg border border-[var(--line)] px-3 py-2 text-xs">{product.is_available ? "Mark unavailable" : "Make available"}</button><button onClick={()=>void deleteProduct(product.id)} className="rounded-lg border border-red-200 px-3 py-2 text-xs text-red-600">Delete</button></div>
           </article>)}
           {!products.length && <p className="rounded-2xl border border-dashed border-[var(--line)] p-6 text-sm text-[var(--muted)]">No products yet. Add the first one above.</p>}
         </div>
