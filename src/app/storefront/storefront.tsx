@@ -16,12 +16,13 @@ export default function Storefront() {
   const [cart, setCart] = useState<Record<string, CartLine>>({});
   const [whatsappNumber, setWhatsappNumber] = useState("");
   const [messages, setMessages] = useState<Message[]>([
-    { role: "assistant", content: "Hi! I'm AWA AI. Ask me about products, prices or availability." },
+    { role: "assistant", content: "Hi! I'm AWA AI. What are you looking for today?" },
   ]);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [error, setError] = useState("");
+  const [showCart, setShowCart] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -41,6 +42,7 @@ export default function Storefront() {
   }, []);
 
   const cartItems = Object.values(cart);
+  const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
   const cartTotal = cartItems.reduce((sum, item) => sum + Number(item.product.price) * item.quantity, 0);
   const productMap = useMemo(() => new Map(products.map((item) => [item.id, item])), [products]);
 
@@ -87,85 +89,83 @@ export default function Storefront() {
   }
 
   return (
-    <main className="min-h-screen bg-[var(--background)] px-3 py-4 sm:px-6 sm:py-6">
-      <div className="mx-auto max-w-7xl">
-        <header className="pray-header sticky top-0 z-20 flex items-center justify-between rounded-2xl px-4 py-3">
+    <main className="flex h-[100dvh] min-h-[560px] flex-col bg-[#fbfdfd] text-[#172927]">
+      <header className="sticky top-0 z-20 border-b border-[#e8efee] bg-white/95 backdrop-blur">
+        <div className="mx-auto flex w-full max-w-4xl items-center justify-between px-4 py-3">
           <a href="/" className="flex items-center gap-2" aria-label="Praymart home">
-            <span className="pray-brand-mark">pm</span>
-            <span className="pray-brand-name">pray<br />mart</span>
+            <span className="pray-brand-mark">pm</span><span className="pray-brand-name">pray<br />mart</span>
+            <span className="ml-2 text-sm font-semibold text-[#344b48]">AWA AI</span>
           </a>
-          <span className="rounded-full bg-[#ddfaf6] px-4 py-2 text-[10px] font-black uppercase tracking-[.12em] text-[#126c68]">AWA AI assistant</span>
-        </header>
+          <div className="flex items-center gap-3">
+            <span className="hidden text-xs text-[#81918e] sm:inline">{catalogLoading ? "Loading products…" : `${products.length} products`}</span>
+            <button onClick={() => setShowCart(!showCart)} className="rounded-full border border-[#dce9e7] px-3.5 py-2 text-xs font-semibold hover:bg-[#f3faf8]">
+              Cart{cartCount > 0 ? ` · ${cartCount}` : ""}
+            </button>
+          </div>
+        </div>
+      </header>
 
-        <section className="mx-auto grid max-w-6xl gap-5 py-5 lg:grid-cols-[.72fr_1.28fr] lg:py-8">
-          <div className="space-y-4">
-            <div className="pray-hero p-5 sm:p-7">
-              <p className="text-[10px] font-black uppercase tracking-[.2em]">Your shopping helper</p>
-              <h1 className="mt-3 text-3xl font-black leading-[1.05] tracking-[-.05em] sm:text-4xl">What are you looking for?</h1>
-              <p className="mt-3 text-sm leading-6 text-black/70">Chat naturally in Malayalam, Manglish or English. Relevant products appear right in the conversation.</p>
-            </div>
-            <div className="pray-panel p-4">
-              <p className="text-[10px] font-black uppercase tracking-[.15em] text-[var(--muted)]">Browse categories</p>
-              <div className="mt-3 flex flex-wrap gap-2">{categories.map((item) => <span key={item.id} className="border border-black/15 px-3 py-2 text-xs font-semibold">{item.name}</span>)}</div>
-              <p className="mt-4 text-xs text-[var(--muted)]">{catalogLoading ? "Loading catalogue…" : `${products.length} products available in the catalogue.`}</p>
-              {error && <p className="mt-2 text-xs text-amber-700">{error}</p>}
-            </div>
-            {cartItems.length > 0 && (
-              <div className="pray-panel p-4">
-                <div className="flex items-center justify-between"><h2 className="font-black">Your cart</h2><span className="text-sm font-black">₹{cartTotal.toFixed(2)}</span></div>
-                <div className="mt-3 space-y-2">{cartItems.map(({ product, quantity }) => <div key={product.id} className="flex items-center justify-between gap-2 border-b border-black/5 py-2 text-xs"><span className="min-w-0 truncate">{product.name}</span><div className="flex items-center gap-3"><button onClick={() => changeQuantity(product, -1)} aria-label={`Remove one ${product.name}`}>−</button><span className="min-w-4 text-center font-bold">{quantity}</span><button onClick={() => changeQuantity(product, 1)} disabled={quantity >= product.stock} aria-label={`Add one ${product.name}`} className="disabled:opacity-40">+</button></div><span className="font-bold">₹{(Number(product.price) * quantity).toFixed(2)}</span></div>)}</div>
-                <button onClick={checkout} disabled={!whatsappNumber} className="pray-button mt-4 w-full px-4 py-3 text-sm disabled:opacity-40">{whatsappNumber ? "Order via WhatsApp" : "WhatsApp checkout not configured"}</button>
+      {showCart && <div className="absolute right-4 top-[68px] z-30 w-[min(92vw,360px)] rounded-2xl border border-[#e2ecea] bg-white p-4 shadow-xl">
+        <div className="flex items-center justify-between"><h2 className="font-bold">Your cart</h2><button onClick={() => setShowCart(false)} className="text-sm text-[#758783]">Close ×</button></div>
+        {cartItems.length ? <>
+          <div className="mt-3 max-h-64 space-y-2 overflow-y-auto">{cartItems.map(({ product, quantity }) => <div key={product.id} className="flex items-center justify-between gap-3 border-b border-[#edf2f1] py-2 text-xs"><span className="min-w-0 flex-1">{product.name}<span className="block text-[#84938f]">₹{Number(product.price).toFixed(2)} each</span></span><div className="flex items-center gap-2"><button onClick={() => changeQuantity(product,-1)} aria-label="Decrease quantity">−</button><b>{quantity}</b><button onClick={() => changeQuantity(product,1)} disabled={quantity >= product.stock} aria-label="Increase quantity">+</button></div></div>)}</div>
+          <div className="mt-3 flex items-center justify-between font-bold"><span>Total</span><span>₹{cartTotal.toFixed(2)}</span></div>
+          <button onClick={checkout} disabled={!whatsappNumber} className="pray-button mt-3 w-full px-4 py-3 text-sm disabled:opacity-40">{whatsappNumber ? "Continue via WhatsApp" : "WhatsApp checkout unavailable"}</button>
+        </> : <p className="mt-3 text-sm text-[#81918e]">Your cart is empty.</p>}
+      </div>}
+
+      <section className="mx-auto flex w-full max-w-4xl min-h-0 flex-1 flex-col px-3 sm:px-5">
+        <div className="flex min-h-0 flex-1 flex-col">
+          <div className="flex-1 space-y-6 overflow-y-auto px-1 py-6 sm:px-3 sm:py-8" aria-live="polite">
+            {messages.length === 1 && <div className="mx-auto mb-8 mt-10 max-w-xl text-center sm:mt-16">
+              <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">What can I help you find?</h1>
+              <p className="mt-2 text-sm text-[#82918e]">Ask about products, prices or availability.</p>
+              {categories.length > 0 && <div className="mt-6 flex flex-wrap justify-center gap-2">{categories.slice(0,5).map(item=><button key={item.id} onClick={()=>setMessage(`Show me ${item.name}`)} className="rounded-full border border-[#e1eae8] bg-white px-3.5 py-2 text-xs text-[#536763] hover:border-[#9bcac3]">{item.name}</button>)}</div>}
+            </div>}
+            {messages.map((item, index) => (
+              <div key={index} className={item.role === "user" ? "ml-auto max-w-[88%] rounded-3xl rounded-br-lg bg-[#e8f5f2] px-4 py-3 text-sm leading-6 text-[#18322e] sm:max-w-[78%]" : "max-w-[96%] text-sm leading-7 text-[#263b37] sm:max-w-[90%]"}>
+                <p className="whitespace-pre-wrap">{item.content}</p>
+                {item.role === "assistant" && item.productIds?.length ? (
+                  <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {item.productIds.map((id) => {
+                      const product = productMap.get(id);
+                      if (!product) return null;
+                      const quantity = cart[product.id]?.quantity ?? 0;
+                      return (
+                        <article key={product.id} className="min-w-0 overflow-hidden rounded-2xl border border-[#e5eeec] bg-white">
+                          <div className="flex gap-3 p-3">
+                            {product.image_path ? <img src={product.image_path} alt={product.name} loading="lazy" decoding="async" className="h-20 w-20 shrink-0 rounded-xl bg-[#f1f8f6] object-cover" /> : <div className="grid h-20 w-20 shrink-0 place-items-center rounded-xl bg-[#f1f8f6] text-2xl font-bold">P</div>}
+                            <div className="min-w-0 flex-1 py-1">
+                              <h3 className="line-clamp-2 text-xs font-semibold leading-5">{product.name}</h3>
+                              <p className="mt-1 text-sm font-bold">₹{Number(product.price).toLocaleString("en-IN")} <span className="text-[10px] font-normal text-[#85938f]">/ {product.unit}</span></p>
+                              <span className={`text-[10px] ${product.stock > 0 ? "text-emerald-700" : "text-rose-600"}`}>{product.stock > 0 ? "In stock" : "Out of stock"}</span>
+                            </div>
+                          </div>
+                          {product.stock > 0 && <div className="flex items-center justify-between border-t border-[#edf2f1] px-3 py-2">
+                            <span className="text-[10px] text-[#81918e]">{quantity > 0 ? `Subtotal ₹${(Number(product.price) * quantity).toFixed(2)}` : "Add to cart"}</span>
+                            {quantity === 0 ? <button onClick={() => changeQuantity(product, 1)} className="rounded-full bg-[#dff4ef] px-4 py-1.5 text-[11px] font-bold text-[#176c60]">Add +</button> :
+                              <div className="flex items-center gap-3 rounded-full bg-[#eaf6f3] px-3 py-1"><button onClick={() => changeQuantity(product, -1)} aria-label={`Decrease ${product.name}`}>−</button><span className="min-w-3 text-center text-xs font-bold">{quantity}</span><button onClick={() => changeQuantity(product, 1)} disabled={quantity >= product.stock} aria-label={`Increase ${product.name}`} className="disabled:opacity-40">+</button></div>}
+                          </div>}
+                        </article>
+                      );
+                    })}
+                  </div>
+                ) : null}
               </div>
-            )}
+            ))}
+            {loading && <p className="text-xs text-[#8a9995]">AWA AI is thinking…</p>}
+            {error && <p className="text-xs text-amber-700">{error}</p>}
           </div>
 
-          <aside className="pray-panel flex min-h-[590px] flex-col overflow-hidden">
-            <div className="flex items-center justify-between border-b border-[#e5efed] bg-white px-4 py-3.5">
-              <div><h2 className="text-sm font-black">AWA AI Assistant</h2><p className="text-[11px] text-[var(--muted)]">Replies in your language</p></div>
-              <span className="h-2 w-2 bg-emerald-500" />
-            </div>
-            <div className="flex-1 space-y-4 overflow-y-auto bg-[#f5fcfb] p-3 sm:p-5" aria-live="polite">
-              {messages.map((item, index) => (
-                <div key={index} className={item.role === "user" ? "ml-auto max-w-[88%] rounded-2xl rounded-br-md bg-gradient-to-br from-[#73eee8] to-[#b5fff0] p-3 text-sm leading-6 text-[#102321]" : "max-w-[98%] rounded-2xl rounded-bl-md border border-[#e5efed] bg-white p-3 text-sm leading-6 shadow-sm"}>
-                  <p className="whitespace-pre-wrap">{item.content}</p>
-                  {item.role === "assistant" && item.productIds?.length ? (
-                    <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                      {item.productIds.map((id) => {
-                        const product = productMap.get(id);
-                        if (!product) return null;
-                        const quantity = cart[product.id]?.quantity ?? 0;
-                        return (
-                          <article key={product.id} className="min-w-0 overflow-hidden rounded-xl border border-[#e5efed] bg-white shadow-sm">
-                            <div className="flex gap-2 p-2">
-                              {product.image_path ? <img src={product.image_path} alt={product.name} loading="lazy" decoding="async" className="h-20 w-20 shrink-0 rounded-lg bg-[#eafffb] object-cover" /> : <div className="grid h-20 w-20 shrink-0 place-items-center rounded-lg bg-[#eafffb] text-2xl font-black">P</div>}
-                              <div className="min-w-0 flex-1 py-1">
-                                <h3 className="line-clamp-2 text-xs font-bold leading-4">{product.name}</h3>
-                                <p className="mt-1 text-sm font-black">₹{Number(product.price).toLocaleString("en-IN")} <span className="text-[10px] font-normal text-[var(--muted)]">/ {product.unit}</span></p>
-                                <span className={`text-[10px] ${product.stock > 0 ? "text-emerald-700" : "text-rose-600"}`}>{product.stock > 0 ? "In stock" : "Out of stock"}</span>
-                              </div>
-                            </div>
-                            {product.stock > 0 && <div className="flex items-center justify-between border-t border-black/10 px-2 py-2">
-                              <span className="text-[10px] font-semibold text-[var(--muted)]">{quantity > 0 ? `Subtotal ₹${(Number(product.price) * quantity).toFixed(2)}` : "Add to cart"}</span>
-                              {quantity === 0 ? <button onClick={() => changeQuantity(product, 1)} className="pray-button px-4 py-1.5 text-[11px]">ADD +</button> :
-                                <div className="flex items-center gap-3 rounded-full bg-[#e1f9f5] px-3 py-1"><button onClick={() => changeQuantity(product, -1)} aria-label={`Decrease ${product.name}`}>−</button><span className="min-w-3 text-center text-xs font-bold">{quantity}</span><button onClick={() => changeQuantity(product, 1)} disabled={quantity >= product.stock} aria-label={`Increase ${product.name}`} className="disabled:opacity-40">+</button></div>}
-                            </div>}
-                          </article>
-                        );
-                      })}
-                      {item.productIds.some((id) => productMap.has(id)) && <p className="col-span-full text-[10px] text-[var(--muted)]">Add products to your cart, then place one WhatsApp order.</p>}
-                    </div>
-                  ) : null}
-                </div>
-              ))}
-              {loading && <p className="text-xs text-[var(--muted)]">AWA AI is thinking…</p>}
-            </div>
-            <form onSubmit={sendMessage} className="flex gap-2 border-t border-[#e5efed] bg-white p-3">
-              <input value={message} onChange={(event) => setMessage(event.target.value)} maxLength={1200} placeholder="Type in Malayalam or English…" className="pray-input min-w-0 flex-1 px-3 py-3 text-sm" aria-label="Your message" />
-              <button disabled={loading || !message.trim()} className="pray-button px-5 py-3 text-sm disabled:opacity-40">Send ↗</button>
+          <div className="sticky bottom-0 bg-[#fbfdfd] pb-3 pt-2 sm:pb-5">
+            <form onSubmit={sendMessage} className="flex items-center gap-2 rounded-[26px] border border-[#dfe9e7] bg-white p-2 shadow-[0_4px_20px_rgba(20,60,55,.06)]">
+              <input value={message} onChange={(event) => setMessage(event.target.value)} maxLength={1200} placeholder="Message AWA AI…" className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm outline-none placeholder:text-[#9aa8a4]" aria-label="Your message" />
+              <button disabled={loading || !message.trim()} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#087f7b] text-lg text-white disabled:opacity-35" aria-label="Send message">↑</button>
             </form>
-          </aside>
-        </section>
-      </div>
+            <p className="mt-2 text-center text-[10px] text-[#9aa7a4]">AWA AI can make mistakes. Check product details before ordering.</p>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }
