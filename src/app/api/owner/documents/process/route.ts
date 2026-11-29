@@ -9,6 +9,7 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 export async function POST(request: NextRequest) {
+  let documentIdForFailure = "";
   const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user || user.app_metadata?.role !== "owner") {
@@ -25,6 +26,7 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json();
     const documentId = typeof body?.documentId === "string" ? body.documentId : "";
+    documentIdForFailure = documentId;
     if (!documentId || documentId.length > 64) {
       return NextResponse.json({ error: "A valid document ID is required." }, { status: 400 });
     }
@@ -81,10 +83,9 @@ export async function POST(request: NextRequest) {
     const message = error instanceof Error ? error.message : "Document processing failed.";
     console.error("Document processing error:", message);
     try {
-      const body = await request.clone().json();
-      if (typeof body?.documentId === "string") {
+      if (documentIdForFailure) {
         const admin = createSupabaseAdminClient();
-        await admin.from("knowledge_documents").update({ status: "failed", error_message: message.slice(0, 500) }).eq("id", body.documentId);
+        await admin.from("knowledge_documents").update({ status: "failed", error_message: message.slice(0, 500) }).eq("id", documentIdForFailure);
       }
     } catch { /* Keep the original processing error. */ }
     return NextResponse.json({ error: message }, { status: 500 });
