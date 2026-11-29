@@ -2,22 +2,26 @@
 
 :root {
   color-scheme: light;
-  --background: #f5ffff;
-  --foreground: #080b0b;
-  --muted: #586565;
+  --background: #f3fffe;
+  --foreground: #101d1d;
+  --muted: #687b7a;
   --surface: #ffffff;
-  --line: #d9eeee;
-  --accent: #63eeee;
-  --accent-strong: #28dede;
-  --accent-soft: #e6ffff;
-  --ink: #050707;
+  --line: #dceeed;
+  --accent: #69eeeb;
+  --accent-strong: #26d6d1;
+  --accent-soft: #e4fbf9;
+  --ink: #101d1d;
+  --aqua-deep: #0d9998;
+  --aqua-glow: #b9fff4;
 }
 
 * { box-sizing: border-box; }
 html { min-height: 100%; scroll-behavior: smooth; }
 body {
   margin: 0;
-  background: var(--background);
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(105,238,235,.22), transparent 34rem),
+    linear-gradient(180deg, #f5ffff 0%, #f8fdfc 48%, #f0fbfa 100%);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -27,5 +31,66 @@ button { cursor: pointer; }
 button:disabled { cursor: not-allowed; }
 a { color: inherit; text-decoration: none; }
 ::selection { background: #a5ffff; color: #050707; }
-:focus-visible { outline: 2px solid #080b0b; outline-offset: 3px; }
+:focus-visible { outline: 2px solid #087f7e; outline-offset: 3px; }
 img { display: block; max-width: 100%; }
+
+.pray-header {
+  border-bottom: 1px solid rgba(14,45,44,.07);
+  background: rgba(255,255,255,.88);
+  backdrop-filter: blur(14px);
+}
+.pray-brand-mark {
+  display: grid; place-items: center; width: 43px; height: 43px;
+  border-radius: 14px; background: linear-gradient(145deg,#9bfff4,#43deda);
+  color: #071a19; font-size: 13px; font-weight: 950; letter-spacing: -2px;
+  box-shadow: 0 5px 14px rgba(31,194,188,.2);
+}
+.pray-brand-name { font-size: 21px; font-weight: 950; line-height: .79; letter-spacing: -.095em; }
+.pray-nav-link { color:#334746; transition:color .18s ease; }
+.pray-nav-link:hover { color:#078f8c; }
+.pray-button {
+  display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  border-radius: 999px; background:#101d1d; color:white; font-weight:800;
+  box-shadow:0 7px 18px rgba(16,29,29,.13); transition:transform .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.pray-button:hover { transform:translateY(-1px); background:#203b39; box-shadow:0 10px 24px rgba(16,29,29,.16); }
+.pray-hero {
+  position:relative; overflow:hidden; border-radius:30px;
+  background:linear-gradient(118deg,#55e5e1 0%,#8cf4e9 48%,#d4fff2 100%);
+  box-shadow:0 18px 48px rgba(37,190,183,.15);
+}
+.pray-hero::after {
+  content:""; position:absolute; width:340px; height:340px; border-radius:50%;
+  right:-95px; top:-155px; border:1px solid rgba(255,255,255,.55);
+  box-shadow:0 0 0 28px rgba(255,255,255,.10),0 0 0 58px rgba(255,255,255,.08);
+  pointer-events:none;
+}
+.pray-ai-tile {
+  border:1px solid rgba(12,74,72,.08); border-radius:26px;
+  background:linear-gradient(145deg,#ffffff 0%,#eafffb 100%);
+  box-shadow:0 14px 38px rgba(20,92,88,.07);
+  transition:transform .2s ease, box-shadow .2s ease;
+}
+.pray-ai-tile:hover { transform:translateY(-3px); box-shadow:0 18px 42px rgba(20,92,88,.11); }
+.pray-section-kicker { color:#64817f; font-size:10px; font-weight:900; letter-spacing:.19em; text-transform:uppercase; }
+.pray-product-card {
+  min-width:0; overflow:hidden; border:1px solid #e8f0ef; border-radius:19px;
+  background:#fff; box-shadow:0 5px 18px rgba(24,66,64,.045);
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+}
+.pray-product-card:hover { transform:translateY(-3px); border-color:#bcece7; box-shadow:0 13px 28px rgba(24,100,96,.10); }
+.pray-product-image { background:linear-gradient(145deg,#eafffb,#d9f8f5); }
+.pray-product-action {
+  border:1px solid #dce9e7; border-radius:999px; background:#f8fdfc;
+  color:#18312f; transition:background .18s ease,color .18s ease,border-color .18s ease;
+}
+.pray-product-action:hover { border-color:#101d1d; background:#101d1d; color:#fff; }
+.pray-input {
+  width:100%; border:1px solid #dce9e7; border-radius:14px; background:#fff;
+  color:#102321; outline:none; transition:border-color .18s ease,box-shadow .18s ease;
+}
+.pray-input:focus { border-color:#38c9c4; box-shadow:0 0 0 4px rgba(56,201,196,.13); }
+.pray-panel { border:1px solid #e5efed; border-radius:22px; background:#fff; box-shadow:0 8px 26px rgba(20,72,68,.055); }
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { scroll-behavior:auto!important; transition:none!important; animation:none!important; }
+}
