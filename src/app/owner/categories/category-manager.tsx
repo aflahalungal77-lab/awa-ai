@@ -19,7 +19,7 @@ export default function CategoryManager() {
     setBusy(true);setError("");
     const slug=name.trim().toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
     const {error}=await supabase.from("categories").insert({name:name.trim(),slug:slug+"-"+crypto.randomUUID().slice(0,6),description:description.trim()||null,sort_order:rows.length+1});
-    if(error)setError(error.message);else{name="";setName("");setDescription("");await load();}
+    if(error)setError(error.message);else{setName("");setDescription("");await load();}
     setBusy(false);
   }
   async function toggle(row:Category) {
