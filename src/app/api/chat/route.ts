@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
     const [{ data: products, error: productsError }, { data: categories, error: categoriesError }, { data: settings }] =
       await Promise.all([
         supabase.from("products").select("name,description,price,unit,stock,category_id")
-          .eq("is_available", true).gt("stock", 0).limit(80),
+          .eq("is_available", true).limit(80),
         supabase.from("categories").select("id,name").eq("is_active", true),
         supabase.from("business_settings").select("business_name,description,currency_code,whatsapp_number,delivery_enabled,min_order_amount").eq("id", 1).maybeSingle(),
       ]);
