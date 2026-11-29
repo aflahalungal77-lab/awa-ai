@@ -136,7 +136,6 @@ export default function ProductCatalog({ featuredOnly = false }: { featuredOnly?
                   <div className="px-3 pb-2 pt-2.5 sm:px-3.5">
                     <h3 className="line-clamp-1 text-xs font-bold leading-4 text-[#243b39] sm:text-sm">{product.name}</h3>
                     <p className="mt-1.5 text-base font-black tracking-tight text-[#102321] sm:text-lg">₹{Number(product.price).toLocaleString("en-IN")} <span className="text-[10px] font-medium text-[var(--muted)]">/ {product.unit}</span></p>
-                    {product.stock > 0 && <p className="mt-1.5 flex items-center gap-1.5 text-[10px] font-semibold text-[#18856f]"><span className="h-1.5 w-1.5 rounded-full bg-[#36b991]" /> Available</p>}
                   </div>
                 </Link>
                 <div className="px-2.5 pb-2.5 sm:px-3">
@@ -144,10 +143,7 @@ export default function ProductCatalog({ featuredOnly = false }: { featuredOnly?
                     {quantity > 0 ? `Added · ${quantity}  +` : product.stock < 1 ? "Sold out" : "Add to cart +"}
                   </button>
                 </div>
-                {quantity > 0 && <div className="flex items-center justify-between border-t border-[#edf3f2] px-3 py-2 text-xs">
-                  <span className="font-semibold text-[var(--muted)]">₹{(Number(product.price) * quantity).toFixed(2)}</span>
-                  <div className="flex items-center gap-3 rounded-full bg-[#e5faf6] px-2.5 py-1"><button type="button" onClick={() => changeQuantity(product, -1)} aria-label={`Remove one ${product.name}`}>−</button><b>{quantity}</b><button type="button" onClick={() => changeQuantity(product, 1)} disabled={quantity >= product.stock} aria-label={`Add one ${product.name}`} className="disabled:opacity-40">+</button></div>
-                </div>}
+
               </article>
             );
           })}
