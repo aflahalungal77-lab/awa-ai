@@ -10,7 +10,7 @@ export async function GET() {
       await Promise.all([
         supabase.from("categories").select("id,name,slug,description").eq("is_active", true).order("sort_order"),
         supabase.from("products").select("id,category_id,name,slug,description,price,unit,stock,image_path,tags")
-          .eq("is_available", true).gt("stock", 0).order("sort_order"),
+          .eq("is_available", true).order("sort_order"),
       ]);
 
     if (categoryError) throw categoryError;
