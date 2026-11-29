@@ -94,7 +94,7 @@ export default function Storefront() {
                     {product.description && <p className="mt-1 line-clamp-2 text-xs leading-5 text-[var(--muted)]">{product.description}</p>}
                     <div className="mt-3 flex items-center justify-between">
                       <span className="font-semibold">₹{Number(product.price).toLocaleString("en-IN")} <span className="text-xs font-normal text-[var(--muted)]">/ {product.unit}</span></span>
-                      <span className="text-xs text-[var(--muted)]">{product.stock} available</span>
+                      <span className="text-xs text-[var(--muted)]">{product.stock > 0 ? `${product.stock} available` : "Out of stock"}</span>
                     </div>
                   </article>
                 )) : <div className="rounded-2xl border border-dashed border-[var(--line)] p-6 text-sm text-[var(--muted)] sm:col-span-2">No products have been added yet. The owner can add products from the dashboard.</div>}
