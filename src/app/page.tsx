@@ -1,5 +1,6 @@
 import Link from "next/link";
 import ProductCatalog from "./product-catalog";
+import CartNav from "./cart-nav";
 
 export const metadata = {
   title: "Praymart | Everyday shopping, made easy",
@@ -23,6 +24,7 @@ export default function HomePage() {
           <Brand />
           <nav className="flex items-center gap-4 text-sm font-bold sm:gap-8">
             <Link href="/products" className="pray-nav-link">Products</Link>
+            <CartNav />
             <Link href="/ask-ai" className="pray-button px-5 py-2.5 text-xs sm:px-6">Ask AI <span>↗</span></Link>
           </nav>
         </div>
