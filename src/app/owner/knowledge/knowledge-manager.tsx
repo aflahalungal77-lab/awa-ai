@@ -34,11 +34,11 @@ export default function KnowledgeManager() {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { setError("Please sign in again."); setBusy(false); return; }
     const path = `${user.id}/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-    const { error: storageError } = await supabase.storage.from("knowledge-documents").upload(path, file, { upsert: false, contentType: file.type || "application/octet-stream" });
+    const { error: storageError } = await supabase.storage.from("knowledge-documents").upload(path, file, { upsert: false, contentType: file.type || (file.name.toLowerCase().endsWith(".md") ? "text/markdown" : "text/plain") });
     if (storageError) { setError(storageError.message); setBusy(false); return; }
     const { error: insertError } = await supabase.from("knowledge_documents").insert({
       title: title.trim() || file.name, original_filename: file.name, storage_path: path,
-      mime_type: file.type || "text/markdown", file_size_bytes: file.size, uploaded_by: user.id, status: "pending",
+      mime_type: file.type || (file.name.toLowerCase().endsWith(".md") ? "text/markdown" : "text/plain"), file_size_bytes: file.size, uploaded_by: user.id, status: "pending",
     });
     if (insertError) {
       await supabase.storage.from("knowledge-documents").remove([path]);
