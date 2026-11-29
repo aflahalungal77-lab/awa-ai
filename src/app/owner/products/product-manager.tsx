@@ -14,6 +14,7 @@ export default function ProductManager() {
   const [stock, setStock] = useState("0");
   const [unit, setUnit] = useState("piece");
   const [categoryId, setCategoryId] = useState("");
+  const [imageFile, setImageFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const supabase = createSupabaseBrowserClient();
@@ -41,12 +42,23 @@ export default function ProductManager() {
     setBusy(true);
     setError("");
     const slugBase = name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    let imagePath: string | null = null;
+    if (imageFile) {
+      if (!["image/jpeg", "image/png", "image/webp", "image/avif"].includes(imageFile.type) || imageFile.size > 5 * 1024 * 1024) {
+        setError("Choose a JPG, PNG, WebP or AVIF image up to 5 MB."); setBusy(false); return;
+      }
+      const extension = imageFile.name.split(".").pop()?.toLowerCase() || "jpg";
+      const path = `products/${crypto.randomUUID()}.${extension}`;
+      const { error: uploadError } = await supabase.storage.from("product-images").upload(path, imageFile, { contentType: imageFile.type });
+      if (uploadError) { setError(uploadError.message); setBusy(false); return; }
+      imagePath = supabase.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+    }
     const { error: insertError } = await supabase.from("products").insert({
       name: name.trim(), slug: `${slugBase || "item"}-${crypto.randomUUID().slice(0, 8)}`,
-      price: parsedPrice, stock: parsedStock, unit, category_id: categoryId || null,
+      price: parsedPrice, stock: parsedStock, unit, category_id: categoryId || null, image_path: imagePath,
     });
     if (insertError) setError(insertError.message);
-    else { setName(""); setPrice(""); setStock("0"); await load(); }
+    else { setName(""); setPrice(""); setStock("0"); setImageFile(null); await load(); }
     setBusy(false);
   }
 
@@ -73,6 +85,7 @@ export default function ProductManager() {
           <label className="text-sm">Product name<input required value={name} onChange={e=>setName(e.target.value)} className="mt-2 w-full rounded-xl border border-[var(--line)] px-3 py-2.5" /></label>
           <label className="text-sm">Category<select value={categoryId} onChange={e=>setCategoryId(e.target.value)} className="mt-2 w-full rounded-xl border border-[var(--line)] px-3 py-2.5"><option value="">No category</option>{categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
           <label className="text-sm">Price (₹)<input required type="number" min="0" step="0.01" value={price} onChange={e=>setPrice(e.target.value)} className="mt-2 w-full rounded-xl border border-[var(--line)] px-3 py-2.5" /></label>
+          <label className="text-sm">Product image (optional)<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={e=>setImageFile(e.target.files?.[0] ?? null)} className="mt-2 block w-full text-xs" /></label>
           <div className="grid grid-cols-2 gap-3">
             <label className="text-sm">Stock<input required type="number" min="0" step="1" value={stock} onChange={e=>setStock(e.target.value)} className="mt-2 w-full rounded-xl border border-[var(--line)] px-3 py-2.5" /></label>
             <label className="text-sm">Unit<input value={unit} onChange={e=>setUnit(e.target.value)} className="mt-2 w-full rounded-xl border border-[var(--line)] px-3 py-2.5" /></label>
@@ -82,7 +95,7 @@ export default function ProductManager() {
         {error && <p role="alert" className="mt-4 text-sm text-red-600">{error}</p>}
         <div className="mt-7 space-y-3">
           {products.map(product=><article key={product.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-white p-4">
-            <div><h2 className="font-semibold">{product.name}</h2><p className="mt-1 text-xs text-[var(--muted)]">₹{Number(product.price).toFixed(2)} · {product.stock} {product.unit}</p></div>
+            <div className="flex items-center gap-3"><div><h2 className="font-semibold">{product.name}</h2><p className="mt-1 text-xs text-[var(--muted)]">₹{Number(product.price).toFixed(2)} · {product.stock} {product.unit}</p></div></div>
             <div className="flex gap-2"><button onClick={()=>void toggleAvailability(product)} className="rounded-lg border border-[var(--line)] px-3 py-2 text-xs">{product.is_available ? "Mark unavailable" : "Make available"}</button><button onClick={()=>void deleteProduct(product.id)} className="rounded-lg border border-red-200 px-3 py-2 text-xs text-red-600">Delete</button></div>
           </article>)}
           {!products.length && <p className="rounded-2xl border border-dashed border-[var(--line)] p-6 text-sm text-[var(--muted)]">No products yet. Add the first one above.</p>}
