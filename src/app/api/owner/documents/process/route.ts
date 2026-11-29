@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import pdf from "pdf-parse";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createEmbeddings, splitIntoChunks } from "@/lib/ai/embeddings";
@@ -50,7 +49,9 @@ export async function POST(request: NextRequest) {
     const buffer = Buffer.from(await file.arrayBuffer());
     let extractedText = "";
     if (document.mime_type === "application/pdf" || document.storage_path.toLowerCase().endsWith(".pdf")) {
-      const parsed = await pdf(buffer);
+      // Load the parser implementation directly to avoid pdf-parse v1's debug entrypoint.
+      const pdfParse = require("pdf-parse/lib/pdf-parse.js") as typeof import("pdf-parse");
+      const parsed = await pdfParse(buffer);
       extractedText = parsed.text;
     } else {
       extractedText = buffer.toString("utf8");
