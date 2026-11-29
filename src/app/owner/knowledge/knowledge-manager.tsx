@@ -48,6 +48,16 @@ export default function KnowledgeManager() {
       const input = document.getElementById("knowledge-file") as HTMLInputElement | null;
       if (input) input.value = "";
       await load();
+      const { data: inserted } = await supabase.from("knowledge_documents").select("id").eq("storage_path", path).single();
+      if (inserted?.id) {
+        const processResponse = await fetch("/api/owner/documents/process", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ documentId: inserted.id }),
+        });
+        const processResult = await processResponse.json();
+        if (!processResponse.ok) setError(processResult.error ?? "Document processing failed.");
+        await load();
+      }
     }
     setBusy(false);
   }
@@ -66,7 +76,7 @@ export default function KnowledgeManager() {
       <div className="mx-auto max-w-5xl">
         <a href="/owner" className="text-sm font-semibold text-[var(--accent)]">← Dashboard</a>
         <h1 className="mt-5 text-3xl font-semibold">Business knowledge</h1>
-        <p className="mt-2 text-sm text-[var(--muted)]">Upload documents for the AI knowledge base. Processing and retrieval will be enabled in the next backend step.</p>
+        <p className="mt-2 text-sm text-[var(--muted)]">Upload PDF, TXT or Markdown files. AWA AI extracts the text, creates embeddings and retrieves relevant sections when customers ask questions.</p>
         <section className="mt-7 rounded-2xl border border-[var(--line)] bg-white p-5">
           <label className="block text-sm font-medium">Document title (optional)<input value={title} onChange={e=>setTitle(e.target.value)} className="mt-2 w-full rounded-xl border border-[var(--line)] px-3 py-2.5" /></label>
           <label className="mt-4 block text-sm font-medium">Choose PDF, TXT or Markdown (max 10 MB)<input id="knowledge-file" type="file" accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown" onChange={(e: ChangeEvent<HTMLInputElement>)=>setFile(e.target.files?.[0] ?? null)} className="mt-2 block w-full text-sm" /></label>
