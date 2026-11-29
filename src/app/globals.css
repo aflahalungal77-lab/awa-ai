@@ -2,22 +2,30 @@
 
 :root {
   color-scheme: light;
-  --background: #f7f8f5;
-  --foreground: #17221b;
-  --muted: #66736a;
+  --background: #f5ffff;
+  --foreground: #080b0b;
+  --muted: #586565;
   --surface: #ffffff;
-  --line: #e5e9e3;
-  --accent: #315c45;
-  --accent-soft: #eaf2ec;
+  --line: #d9eeee;
+  --accent: #63eeee;
+  --accent-strong: #28dede;
+  --accent-soft: #e6ffff;
+  --ink: #050707;
 }
 
 * { box-sizing: border-box; }
-html { min-height: 100%; }
+html { min-height: 100%; scroll-behavior: smooth; }
 body {
   margin: 0;
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 button, input { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
 a { color: inherit; text-decoration: none; }
+::selection { background: #a5ffff; color: #050707; }
+:focus-visible { outline: 2px solid #080b0b; outline-offset: 3px; }
+img { display: block; max-width: 100%; }
