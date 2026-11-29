@@ -30,3 +30,22 @@ Visit `/api/health` to check that the serverless API is running.
 ## Deployment
 
 Connect this repository to Vercel. Add environment variables in Vercel before testing database- or AI-backed features.
+
+
+## Supabase schema
+The `praymart` project in the `AWA AI` organization contains the AWA AI schema:
+- Profiles and owner business settings
+- Product categories and products
+- Knowledge documents and vector chunks (1536 dimensions)
+- Chat sessions and messages
+- RLS policies and two Storage buckets: `product-images` and private `knowledge-documents`
+
+## Owner access
+Create the owner account in Supabase Auth, then set the user's **app_metadata** role to `owner` using a trusted server-side admin workflow. Do not put the Supabase secret key in browser code. The owner pages check this server-managed claim.
+
+## API routes
+- `GET /api/catalog` — active categories and products
+- `POST /api/chat` — OpenRouter-powered catalogue-aware assistant
+- `GET /api/health` — service health
+
+The customer storefront is at `/storefront`; owner login is at `/owner/login`.
