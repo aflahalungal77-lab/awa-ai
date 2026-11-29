@@ -32,9 +32,11 @@ export default async function OwnerDashboardPage() {
               { label: "Knowledge documents", value: documentCount ?? 0 },
             ].map((item) => <article key={item.label} className="rounded-2xl border border-[var(--line)] bg-white p-5"><p className="text-sm text-[var(--muted)]">{item.label}</p><p className="mt-3 text-3xl font-semibold">{item.value}</p></article>)}
           </div>
-          <div className="mt-8 grid gap-4 md:grid-cols-2">
+          <div className="mt-8 grid gap-4 sm:grid-cols-2">
             <a href="/owner/products" className="rounded-2xl border border-[var(--line)] bg-white p-6 hover:border-[var(--accent)]"><h2 className="font-semibold">Product management</h2><p className="mt-2 text-sm text-[var(--muted)]">Manage catalogue, prices, stock and availability.</p></a>
             <a href="/owner/knowledge" className="rounded-2xl border border-[var(--line)] bg-white p-6 hover:border-[var(--accent)]"><h2 className="font-semibold">Business knowledge</h2><p className="mt-2 text-sm text-[var(--muted)]">Manage documents used by the AI assistant.</p></a>
+            <a href="/owner/categories" className="rounded-2xl border border-[var(--line)] bg-white p-6 hover:border-[var(--accent)]"><h2 className="font-semibold">Category management</h2><p className="mt-2 text-sm text-[var(--muted)]">Organise products into active and hidden categories.</p></a>
+            <a href="/owner/settings" className="rounded-2xl border border-[var(--line)] bg-white p-6 hover:border-[var(--accent)]"><h2 className="font-semibold">Business settings</h2><p className="mt-2 text-sm text-[var(--muted)]">Set business details, WhatsApp checkout and delivery options.</p></a>
           </div>
         </section>
       </div>
