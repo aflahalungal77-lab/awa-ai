@@ -52,51 +52,53 @@ export default function ProductCatalog({ featuredOnly = false }: { featuredOnly?
   }, [products, query, category, featuredOnly]);
 
   return (
-    <section className="pt-5 sm:pt-8">
-      <div className="flex flex-col gap-3 border-b border-black/10 pb-4 sm:flex-row sm:items-end sm:justify-between">
+    <section className="pt-7 sm:pt-10">
+      <div className="flex flex-col gap-3 border-b border-[#dceeed] pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[10px] font-black uppercase tracking-[.2em] text-[var(--muted)]">Made for your everyday</p>
-          <h2 className="mt-1 text-2xl font-black tracking-[-.04em] sm:text-3xl">{featuredOnly ? "Popular products" : "Explore all products"}</h2>
-          <p className="mt-1 text-xs text-[var(--muted)] sm:text-sm">Find something you’ll love at Praymart.</p>
+          <p className="pray-section-kicker">A few good picks</p>
+          <h2 className="mt-2 text-2xl font-black tracking-[-.05em] sm:text-3xl">{featuredOnly ? "Shop the collection" : "All products"}</h2>
+          <p className="mt-1 text-xs text-[var(--muted)] sm:text-sm">Simple finds. Clear prices. Easy shopping.</p>
         </div>
-        {featuredOnly && <Link href="/products" className="w-fit border-b-2 border-black pb-1 text-xs font-bold">View all products →</Link>}
+        {featuredOnly && <Link href="/products" className="w-fit rounded-full border border-[#cfe5e2] bg-white px-4 py-2.5 text-xs font-bold transition hover:border-[#55d5cf] hover:bg-[#eafffb]">View all products <span className="ml-1">→</span></Link>}
       </div>
 
       {!featuredOnly && (
         <div className="mt-5 space-y-3">
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search products…" aria-label="Search products" className="w-full border border-black/15 bg-white px-4 py-3.5 text-sm outline-none transition focus:border-black" />
+          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search products…" aria-label="Search products" className="pray-input px-4 py-3.5 text-sm" />
           <div className="flex gap-2 overflow-x-auto pb-1">
-            <button onClick={() => setCategory("all")} className={`shrink-0 border px-4 py-2 text-xs font-bold transition ${category === "all" ? "border-black bg-black text-white" : "border-black/15 bg-white hover:border-black"}`}>All</button>
-            {categories.map((item) => <button key={item.id} onClick={() => setCategory(item.id)} className={`shrink-0 border px-4 py-2 text-xs font-bold transition ${category === item.id ? "border-black bg-black text-white" : "border-black/15 bg-white hover:border-black"}`}>{item.name}</button>)}
+            <button onClick={() => setCategory("all")} className={`shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition ${category === "all" ? "border-[#142c2a] bg-[#142c2a] text-white" : "border-[#dceeed] bg-white hover:border-[#5bd8d2]"}`}>All</button>
+            {categories.map((item) => <button key={item.id} onClick={() => setCategory(item.id)} className={`shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition ${category === item.id ? "border-[#142c2a] bg-[#142c2a] text-white" : "border-[#dceeed] bg-white hover:border-[#5bd8d2]"}`}>{item.name}</button>)}
           </div>
         </div>
       )}
 
       {loading ? (
-        <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">{Array.from({ length: featuredOnly ? 8 : 10 }).map((_, index) => <div key={index} className="aspect-[.78] animate-pulse bg-[#e8f5f5]" />)}</div>
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">{Array.from({ length: featuredOnly ? 8 : 10 }).map((_, index) => <div key={index} className="aspect-[.82] animate-pulse rounded-[19px] bg-[#e5f6f3]" />)}</div>
       ) : error ? (
-        <p className="mt-5 border border-black/10 bg-white p-5 text-sm text-[var(--muted)]">{error}</p>
+        <p className="pray-panel mt-5 p-5 text-sm text-[var(--muted)]">{error}</p>
       ) : visibleProducts.length ? (
-        <div className="mt-5 grid grid-cols-2 gap-x-2 gap-y-5 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-7 lg:grid-cols-4 xl:grid-cols-5">
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
           {visibleProducts.map((product) => (
-            <article key={product.id} className="group min-w-0 bg-white">
+            <article key={product.id} className="pray-product-card group">
               <Link href="/ask-ai" aria-label={`Ask about ${product.name}`} className="block">
-                <div className="relative aspect-[.82] overflow-hidden bg-[#eaffff]">
-                  {product.image_path ? <img src={product.image_path} alt={product.name} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.025]" /> : <div className="grid h-full place-items-center text-5xl font-black text-[#9bdada]">P</div>}
-                  {product.stock <= 0 && <span className="absolute bottom-2 left-2 bg-black px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-white">Sold out</span>}
+                <div className="pray-product-image relative aspect-[.86] overflow-hidden">
+                  {product.image_path ? <img src={product.image_path} alt={product.name} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.035]" /> : <div className="grid h-full place-items-center text-5xl font-black text-[#8ddbd4]">P</div>}
+                  {product.stock <= 0 && <span className="absolute bottom-2 left-2 rounded-full bg-[#142c2a] px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide text-white">Sold out</span>}
                 </div>
-                <div className="px-2 pb-2 pt-3 sm:px-3">
-                  <h3 className="line-clamp-2 min-h-9 text-xs font-semibold leading-4 sm:text-sm">{product.name}</h3>
-                  <p className="mt-2 text-base font-black tracking-tight sm:text-lg">₹{Number(product.price).toLocaleString("en-IN")} <span className="text-[10px] font-medium text-[var(--muted)]">/ {product.unit}</span></p>
-                  {product.stock > 0 && <p className="mt-1 text-[10px] font-medium text-emerald-700">In stock</p>}
+                <div className="px-3 pb-3 pt-3 sm:px-3.5">
+                  <h3 className="line-clamp-2 min-h-9 text-xs font-semibold leading-4 text-[#243b39] sm:text-sm">{product.name}</h3>
+                  <p className="mt-2 text-base font-black tracking-tight text-[#102321] sm:text-lg">₹{Number(product.price).toLocaleString("en-IN")} <span className="text-[10px] font-medium text-[var(--muted)]">/ {product.unit}</span></p>
+                  {product.stock > 0 && <p className="mt-1.5 flex items-center gap-1.5 text-[10px] font-semibold text-[#18856f]"><span className="h-1.5 w-1.5 rounded-full bg-[#36b991]" /> Available</p>}
                 </div>
               </Link>
-              <Link href="/ask-ai" className="mx-2 mb-2 block border border-black px-2 py-2 text-center text-[10px] font-bold transition hover:bg-black hover:text-white sm:mx-3 sm:text-xs">Ask AI about this</Link>
+              <div className="px-2.5 pb-3 sm:px-3">
+                <Link href="/ask-ai" className="pray-product-action block py-2 text-center text-[10px] font-bold sm:text-xs">Ask about product <span className="ml-1">↗</span></Link>
+              </div>
             </article>
           ))}
         </div>
       ) : (
-        <div className="mt-5 border border-dashed border-black/20 bg-white p-8 text-center">
+        <div className="pray-panel mt-5 p-8 text-center">
           <p className="font-bold">No products found</p>
           <p className="mt-2 text-sm text-[var(--muted)]">{products.length ? "Try another search or category." : "Products will appear here once the store owner adds them."}</p>
         </div>
