@@ -13,7 +13,8 @@ export async function createEmbeddings(inputs: string[]): Promise<number[][]> {
   });
   if (!response.ok) throw new Error(`Embedding provider returned ${response.status}.`);
   const result = await response.json();
-  const rows = [...(result.data ?? [])].sort((a, b) => a.index - b.index);
+  const rows = [...(result.data ?? [])] as Array<{ index: number; embedding: number[] }>;
+  rows.sort((a, b) => a.index - b.index);
   if (rows.length !== inputs.length || rows.some((row) => !Array.isArray(row.embedding) || row.embedding.length !== 1536)) {
     throw new Error("Embedding model must return 1,536-dimensional vectors.");
   }
