@@ -45,7 +45,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             {product.description && <div className="mt-7 border-t border-[#edf3f2] pt-5"><h2 className="text-sm font-extrabold">About this product</h2><p className="mt-2 whitespace-pre-line text-sm leading-7 text-[#6f8580]">{product.description}</p></div>}
             {Array.isArray(product.tags) && product.tags.length > 0 && <div className="mt-5 flex flex-wrap gap-2">{product.tags.map((tag: string)=><span key={tag} className="rounded-full bg-[#f0f8f6] px-3 py-1.5 text-[10px] font-semibold text-[#55716c]">{tag}</span>)}</div>}
             <ProductDetailActions product={{id:product.id,name:product.name,slug:product.slug,price:Number(product.price),unit:product.unit,stock:product.stock,image_path:product.image_path}} />
-            <Link href={`/ask-ai?ask=${encodeURIComponent(`Tell me about ${product.name}. Is it available and what are its details?`)}`} className="mt-3 inline-flex w-fit items-center gap-2 text-xs font-bold text-[#087f7b]">Ask AWA AI about this product ↗</Link>
+            <Link href={`/ask-ai?ask=${encodeURIComponent(`Tell me about ${product.name}. Is it available and what are its details?`)}`} className="pray-button mt-3 inline-flex w-fit items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold">Ask AWA AI <span aria-hidden="true">↗</span></Link>
           </div>
         </section>
         {(Array.isArray(product.gallery_images) && product.gallery_images.length > 0) || product.rating != null ? <section className="mt-6 grid gap-4 sm:grid-cols-2">
