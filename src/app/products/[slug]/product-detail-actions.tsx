@@ -30,7 +30,7 @@ export default function ProductDetailActions({product}:{product:Product}) {
   }
 
   return <div className="mt-7 flex flex-wrap items-center gap-3">
-    <button type="button" onClick={add} disabled={product.stock<1||quantity>=product.stock} className="pray-button px-7 py-3.5 text-sm disabled:opacity-50">{product.stock<1?"Out of stock":quantity>0?`Add one more · ${quantity} in cart`:"Add to cart +"}</button>
+    <button type="button" onClick={add} disabled={product.stock<1||quantity>=product.stock} className="inline-flex items-center justify-center rounded-full bg-[#16803d] px-7 py-3.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#126b32] disabled:cursor-not-allowed disabled:opacity-50">{product.stock<1?"Out of stock":quantity>0?`Add one more · ${quantity} in cart`:"Add to cart +"}</button>
     {quantity>0&&<span className="rounded-full bg-[#e5faf6] px-3 py-2 text-xs font-bold text-[#168d87]">{quantity} in your cart</span>}
   </div>;
 }
