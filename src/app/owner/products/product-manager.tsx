@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import OwnerShell from "../owner-shell";
 
 type Category = { id: string; name: string };
 type Product = { id: string; name: string; price: number; stock: number; unit: string; is_available: boolean; category_id: string | null };
@@ -92,25 +93,26 @@ export default function ProductManager() {
   }
 
   return (
-    <main className="min-h-screen px-5 py-8 sm:px-8">
+    <OwnerShell title="Products" subtitle="Add products, keep prices accurate and manage stock availability.">
+    <main className="min-h-screen">
       <div className="mx-auto max-w-5xl">
         <a href="/owner" className="text-sm font-semibold text-[var(--accent)]">← Dashboard</a>
         <h1 className="mt-5 text-3xl font-semibold">Products</h1>
         <p className="mt-2 text-sm text-[var(--muted)]">Add products and keep stock availability up to date.</p>
-        <form onSubmit={addProduct} className="mt-7 grid gap-3 rounded-2xl border border-[var(--line)] bg-white p-5 sm:grid-cols-2">
-          <label className="text-sm">Product name<input required value={name} onChange={e=>setName(e.target.value)} className="mt-2 w-full rounded-xl border border-[var(--line)] px-3 py-2.5" /></label>
-          <label className="text-sm">Category<select value={categoryId} onChange={e=>setCategoryId(e.target.value)} className="mt-2 w-full rounded-xl border border-[var(--line)] px-3 py-2.5"><option value="">No category</option>{categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
-          <label className="text-sm">Price (₹)<input required type="number" min="0" step="0.01" value={price} onChange={e=>setPrice(e.target.value)} className="mt-2 w-full rounded-xl border border-[var(--line)] px-3 py-2.5" /></label>
+        <form onSubmit={addProduct} className="mt-7 grid gap-4 rounded-[22px] border border-[#e0eeeb] bg-white p-5 shadow-[0_6px_24px_rgba(20,70,65,.045)] sm:grid-cols-2">
+          <label className="text-sm">Product name<input required value={name} onChange={e=>setName(e.target.value)} className="mt-2 w-full pray-input px-3 py-3" /></label>
+          <label className="text-sm">Category<select value={categoryId} onChange={e=>setCategoryId(e.target.value)} className="mt-2 w-full pray-input px-3 py-3"><option value="">No category</option>{categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+          <label className="text-sm">Price (₹)<input required type="number" min="0" step="0.01" value={price} onChange={e=>setPrice(e.target.value)} className="mt-2 w-full pray-input px-3 py-3" /></label>
           <label className="text-sm">Product image (optional)<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={e=>setImageFile(e.target.files?.[0] ?? null)} className="mt-2 block w-full text-xs" /></label>
           <div className="grid grid-cols-2 gap-3">
-            <label className="text-sm">Stock<input required type="number" min="0" step="1" value={stock} onChange={e=>setStock(e.target.value)} className="mt-2 w-full rounded-xl border border-[var(--line)] px-3 py-2.5" /></label>
-            <label className="text-sm">Unit<input value={unit} onChange={e=>setUnit(e.target.value)} className="mt-2 w-full rounded-xl border border-[var(--line)] px-3 py-2.5" /></label>
+            <label className="text-sm">Stock<input required type="number" min="0" step="1" value={stock} onChange={e=>setStock(e.target.value)} className="mt-2 w-full pray-input px-3 py-3" /></label>
+            <label className="text-sm">Unit<input value={unit} onChange={e=>setUnit(e.target.value)} className="mt-2 w-full pray-input px-3 py-3" /></label>
           </div>
-          <button disabled={busy} className="self-end rounded-xl bg-[var(--accent)] px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">{busy ? "Saving…" : "Add product"}</button>
+          <button disabled={busy} className="self-end pray-button px-5 py-3 text-sm disabled:opacity-50">{busy ? "Saving…" : "Add product"}</button>
         </form>
         {error && <p role="alert" className="mt-4 text-sm text-red-600">{error}</p>}
         <div className="mt-7 space-y-3">
-          {products.map(product=><article key={product.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-white p-4">
+          {products.map(product=><article key={product.id} className="flex flex-wrap items-center justify-between gap-3 rounded-[18px] border border-[#e0eeeb] bg-white p-4 shadow-[0_4px_16px_rgba(20,70,65,.035)]">
             <div className="flex items-center gap-3"><div><h2 className="font-semibold">{product.name}</h2><p className="mt-1 text-xs text-[var(--muted)]">₹{Number(product.price).toFixed(2)} · {product.stock} {product.unit}</p></div></div>
             <div className="flex gap-2"><button onClick={()=>void editProduct(product)} className="rounded-lg border border-[var(--line)] px-3 py-2 text-xs">Edit</button><button onClick={()=>void toggleAvailability(product)} className="rounded-lg border border-[var(--line)] px-3 py-2 text-xs">{product.is_available ? "Mark unavailable" : "Make available"}</button><button onClick={()=>void deleteProduct(product.id)} className="rounded-lg border border-red-200 px-3 py-2 text-xs text-red-600">Delete</button></div>
           </article>)}
@@ -118,5 +120,6 @@ export default function ProductManager() {
         </div>
       </div>
     </main>
+    </OwnerShell>
   );
 }
