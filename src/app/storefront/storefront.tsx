@@ -121,7 +121,7 @@ export default function Storefront() {
           <div className="mt-3 flex items-center justify-between font-bold"><span>Total</span><span>₹{cartTotal.toFixed(2)}</span></div>
           <button onClick={checkout} disabled={!whatsappNumber} className="pray-button mt-3 w-full px-4 py-3 text-sm disabled:opacity-40">{whatsappNumber ? "Continue via WhatsApp" : "WhatsApp checkout unavailable"}</button>
         </> : <p className="mt-3 text-sm text-[#81918e]">Your cart is empty.</p>}
-      </div>}
+      </div></>}
 
       <section className="mx-auto flex w-full max-w-5xl min-h-0 flex-1 flex-col px-3 sm:px-6">
         <div className="flex min-h-0 flex-1 flex-col">
