@@ -68,11 +68,7 @@ export default function Storefront() {
   function checkout() {
     if (!whatsappNumber || !cartItems.length) return;
     const lines = cartItems.map(({ product, quantity }) => `${product.name} x ${quantity} = ₹${(Number(product.price) * quantity).toFixed(2)}`);
-    const orderText = `Hello! I would like to place an order:
-${lines.join("
-")}
-
-Total: ₹${cartTotal.toFixed(2)}`;
+    const orderText = `Hello! I would like to place an order:\n${lines.join("\n")}\n\nTotal: ₹${cartTotal.toFixed(2)}`;
     const phone = whatsappNumber.replace(/\D/g, "");
     window.open(`https://wa.me/${phone}?text=${encodeURIComponent(orderText)}`, "_blank", "noopener,noreferrer");
   }
