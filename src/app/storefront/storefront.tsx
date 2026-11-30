@@ -22,7 +22,7 @@ export default function Storefront() {
   const [loading, setLoading] = useState(false);
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [error, setError] = useState("");
-  const [showCart, setShowCart] = useState(false);
+  const [showCart, setShowCart] = useState(false);\n  const [cartReady, setCartReady] = useState(false);\n\n  useEffect(() => {\n    try { const saved = localStorage.getItem("praymart-cart-v1"); if (saved) { const parsed = JSON.parse(saved); if (parsed && typeof parsed === "object") setCart(parsed); } } catch {}\n    setCartReady(true);\n  }, []);\n\n  useEffect(() => { if (cartReady) { try { localStorage.setItem("praymart-cart-v1", JSON.stringify(cart)); } catch {} } }, [cart, cartReady]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -97,7 +97,7 @@ export default function Storefront() {
             <span className="ml-2 border-l border-[#e5ece7] pl-3"><span className="block text-sm font-extrabold tracking-tight text-[#26392e]">AWA AI</span><span className="block text-[10px] text-[#89968c]">Your shopping assistant</span></span>
           </a>
           <div className="flex items-center gap-3">
-            <span className="hidden text-xs text-[#81918e] sm:inline">{catalogLoading ? "Loading products…" : `${products.length} products`}</span>
+            <span className="hidden items-center gap-1.5 rounded-full bg-[#f0f8f2] px-3 py-2 text-[10px] font-bold text-[#39724c] sm:flex"><span className="h-1.5 w-1.5 rounded-full bg-[#36a765]"/> {catalogLoading ? "Getting ready" : "Ready to help"}</span>
             <button onClick={() => setShowCart(!showCart)} className="rounded-full border border-[#dce9e7] bg-white px-4 py-2.5 text-xs font-bold shadow-sm transition hover:bg-[#f3faf8]">
               Cart{cartCount > 0 ? ` · ${cartCount}` : ""}
             </button>
@@ -105,7 +105,7 @@ export default function Storefront() {
         </div>
       </header>
 
-      {showCart && <div className="absolute right-4 top-[72px] z-30 w-[min(92vw,380px)] rounded-[24px] border border-[#e2ecea] bg-white p-5 shadow-[0_20px_60px_rgba(24,48,31,.14)]">
+      {showCart && <><button aria-label="Close cart" onClick={() => setShowCart(false)} className="fixed inset-0 z-20 bg-[#12231a]/20 backdrop-blur-[2px]"/><div className="absolute right-3 top-[72px] z-30 w-[min(94vw,400px)] rounded-[26px] border border-[#e2ecea] bg-white p-5 shadow-[0_20px_60px_rgba(24,48,31,.14)] sm:right-6">
         <div className="flex items-center justify-between"><h2 className="font-bold">Your cart</h2><button onClick={() => setShowCart(false)} className="text-sm text-[#758783]">Close ×</button></div>
         {cartItems.length ? <>
           <div className="mt-3 max-h-64 space-y-2 overflow-y-auto">{cartItems.map(({ product, quantity }) => <div key={product.id} className="flex items-center justify-between gap-3 border-b border-[#edf2f1] py-2 text-xs"><span className="min-w-0 flex-1">{product.name}<span className="block text-[#84938f]">₹{Number(product.price).toFixed(2)} each</span></span><div className="flex items-center gap-2"><button onClick={() => changeQuantity(product,-1)} aria-label="Decrease quantity">−</button><b>{quantity}</b><button onClick={() => changeQuantity(product,1)} disabled={quantity >= product.stock} aria-label="Increase quantity">+</button></div></div>)}</div>
@@ -162,7 +162,7 @@ export default function Storefront() {
               <input value={message} onChange={(event) => setMessage(event.target.value)} maxLength={1200} placeholder="Message AWA AI…" className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm outline-none placeholder:text-[#9aa8a4]" aria-label="Your message" />
               <button disabled={loading || !message.trim()} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#16803d] text-lg text-white shadow-sm transition hover:bg-[#126b32] disabled:opacity-35" aria-label="Send message">↑</button>
             </form>
-            <p className="mt-2 text-center text-[10px] text-[#9aa7a4]">AWA AI can make mistakes. Check product details before ordering.</p>
+            <p className="mt-2 text-center text-[10px] text-[#9aa7a4]">Made for easier shopping · AWA AI may make mistakes</p>
           </div>
         </div>
       </section>
