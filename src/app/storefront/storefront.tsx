@@ -22,7 +22,16 @@ export default function Storefront() {
   const [loading, setLoading] = useState(false);
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [error, setError] = useState("");
-  const [showCart, setShowCart] = useState(false);\n  const [previewImage, setPreviewImage] = useState<string | null>(null);\n  const [cartReady, setCartReady] = useState(false);\n\n  useEffect(() => {\n    try { const saved = localStorage.getItem("praymart-cart-v1"); if (saved) { const parsed = JSON.parse(saved); if (parsed && typeof parsed === "object") setCart(parsed); } } catch {}\n    setCartReady(true);\n  }, []);\n\n  useEffect(() => { if (cartReady) { try { localStorage.setItem("praymart-cart-v1", JSON.stringify(cart)); } catch {} } }, [cart, cartReady]);
+  const [showCart, setShowCart] = useState(false);
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
+  const [cartReady, setCartReady] = useState(false);
+
+  useEffect(() => {
+    try { const saved = localStorage.getItem("praymart-cart-v1"); if (saved) { const parsed = JSON.parse(saved); if (parsed && typeof parsed === "object") setCart(parsed); } } catch {}
+    setCartReady(true);
+  }, []);
+
+  useEffect(() => { if (cartReady) { try { localStorage.setItem("praymart-cart-v1", JSON.stringify(cart)); } catch {} } }, [cart, cartReady]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -59,7 +68,11 @@ export default function Storefront() {
   function checkout() {
     if (!whatsappNumber || !cartItems.length) return;
     const lines = cartItems.map(({ product, quantity }) => `${product.name} x ${quantity} = ₹${(Number(product.price) * quantity).toFixed(2)}`);
-    const orderText = `Hello! I would like to place an order:\n${lines.join("\n")}\n\nTotal: ₹${cartTotal.toFixed(2)}`;
+    const orderText = `Hello! I would like to place an order:
+${lines.join("
+")}
+
+Total: ₹${cartTotal.toFixed(2)}`;
     const phone = whatsappNumber.replace(/\D/g, "");
     window.open(`https://wa.me/${phone}?text=${encodeURIComponent(orderText)}`, "_blank", "noopener,noreferrer");
   }
@@ -156,6 +169,8 @@ export default function Storefront() {
           </div>
         </div>
       </section>
+
+      {previewImage && <div role="dialog" aria-modal="true" aria-label="Product image preview" className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-3 sm:p-8" onClick={() => setPreviewImage(null)}><button type="button" aria-label="Close preview" onClick={() => setPreviewImage(null)} className="absolute right-4 top-4 z-10 grid h-11 w-11 place-items-center rounded-full bg-white/15 text-xl text-white hover:bg-white/25">×</button><img src={previewImage} alt="Full-size product" className="max-h-[92vh] max-w-[96vw] object-contain" onClick={(e) => e.stopPropagation()}/></div>}
     </main>
   );
 }
