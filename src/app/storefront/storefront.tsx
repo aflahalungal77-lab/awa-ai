@@ -89,23 +89,23 @@ export default function Storefront() {
   }
 
   return (
-    <main className="flex h-[100dvh] min-h-[560px] flex-col bg-[#fbfdfd] text-[#172927]">
-      <header className="sticky top-0 z-20 border-b border-[#e8efee] bg-white/95 backdrop-blur">
+    <main className="flex h-[100dvh] min-h-[560px] flex-col bg-[#f6f8f6] text-[#172927]">
+      <header className="sticky top-0 z-20 border-b border-[#e6ece7] bg-white/90 backdrop-blur-xl">
         <div className="mx-auto flex w-full max-w-4xl items-center justify-between px-4 py-3">
           <a href="/" className="flex items-center gap-2" aria-label="Praymart home">
             <span className="pray-brand-mark">pm</span><span className="pray-brand-name">pray<br />mart</span>
-            <span className="ml-2 text-sm font-semibold text-[#344b48]">AWA AI</span>
+            <span className="ml-2 border-l border-[#e5ece7] pl-3"><span className="block text-sm font-extrabold tracking-tight text-[#26392e]">AWA AI</span><span className="block text-[10px] text-[#89968c]">Your shopping assistant</span></span>
           </a>
           <div className="flex items-center gap-3">
             <span className="hidden text-xs text-[#81918e] sm:inline">{catalogLoading ? "Loading products…" : `${products.length} products`}</span>
-            <button onClick={() => setShowCart(!showCart)} className="rounded-full border border-[#dce9e7] px-3.5 py-2 text-xs font-semibold hover:bg-[#f3faf8]">
+            <button onClick={() => setShowCart(!showCart)} className="rounded-full border border-[#dce9e7] bg-white px-4 py-2.5 text-xs font-bold shadow-sm transition hover:bg-[#f3faf8]">
               Cart{cartCount > 0 ? ` · ${cartCount}` : ""}
             </button>
           </div>
         </div>
       </header>
 
-      {showCart && <div className="absolute right-4 top-[68px] z-30 w-[min(92vw,360px)] rounded-2xl border border-[#e2ecea] bg-white p-4 shadow-xl">
+      {showCart && <div className="absolute right-4 top-[72px] z-30 w-[min(92vw,380px)] rounded-[24px] border border-[#e2ecea] bg-white p-5 shadow-[0_20px_60px_rgba(24,48,31,.14)]">
         <div className="flex items-center justify-between"><h2 className="font-bold">Your cart</h2><button onClick={() => setShowCart(false)} className="text-sm text-[#758783]">Close ×</button></div>
         {cartItems.length ? <>
           <div className="mt-3 max-h-64 space-y-2 overflow-y-auto">{cartItems.map(({ product, quantity }) => <div key={product.id} className="flex items-center justify-between gap-3 border-b border-[#edf2f1] py-2 text-xs"><span className="min-w-0 flex-1">{product.name}<span className="block text-[#84938f]">₹{Number(product.price).toFixed(2)} each</span></span><div className="flex items-center gap-2"><button onClick={() => changeQuantity(product,-1)} aria-label="Decrease quantity">−</button><b>{quantity}</b><button onClick={() => changeQuantity(product,1)} disabled={quantity >= product.stock} aria-label="Increase quantity">+</button></div></div>)}</div>
@@ -114,16 +114,16 @@ export default function Storefront() {
         </> : <p className="mt-3 text-sm text-[#81918e]">Your cart is empty.</p>}
       </div>}
 
-      <section className="mx-auto flex w-full max-w-4xl min-h-0 flex-1 flex-col px-3 sm:px-5">
+      <section className="mx-auto flex w-full max-w-5xl min-h-0 flex-1 flex-col px-3 sm:px-6">
         <div className="flex min-h-0 flex-1 flex-col">
-          <div className="flex-1 space-y-6 overflow-y-auto px-1 py-6 sm:px-3 sm:py-8" aria-live="polite">
-            {messages.length === 1 && <div className="mx-auto mb-8 mt-10 max-w-xl text-center sm:mt-16">
-              <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">What can I help you find?</h1>
-              <p className="mt-2 text-sm text-[#82918e]">Ask about products, prices or availability.</p>
-              {categories.length > 0 && <div className="mt-6 flex flex-wrap justify-center gap-2">{categories.slice(0,5).map(item=><button key={item.id} onClick={()=>setMessage(`Show me ${item.name}`)} className="rounded-full border border-[#e1eae8] bg-white px-3.5 py-2 text-xs text-[#536763] hover:border-[#9bcac3]">{item.name}</button>)}</div>}
+          <div className="flex-1 space-y-7 overflow-y-auto px-1 py-5 sm:px-4 sm:py-8" aria-live="polite">
+            {messages.length === 1 && <div className="mx-auto mb-8 mt-8 max-w-2xl rounded-[32px] border border-[#e4ebe5] bg-white px-5 py-8 text-center shadow-[0_15px_45px_rgba(24,48,31,.045)] sm:mt-12 sm:px-10 sm:py-11">
+              <div className="mx-auto mb-5 grid h-14 w-14 place-items-center rounded-[20px] bg-gradient-to-br from-[#c3f4d2] to-[#72d99b] text-2xl font-black text-[#14502d] shadow-sm">✳</div><p className="text-[10px] font-black uppercase tracking-[.18em] text-[#25814b]">Praymart · AI shopping</p><h1 className="mt-3 text-[28px] font-black tracking-[-.045em] sm:text-[36px]">Shopping, made conversational.</h1>
+              <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-[#82918e]">Tell me what you need. I’ll help you find products, compare choices and build your cart.</p>
+              {categories.length > 0 && <div className="mt-6 flex flex-wrap justify-center gap-2">{categories.slice(0,5).map(item=><button key={item.id} onClick={()=>setMessage(`Show me ${item.name}`)} className="rounded-full border border-[#e1eae8] bg-[#f8faf8] px-4 py-2.5 text-xs font-semibold text-[#536763] shadow-sm transition hover:border-[#9bcac3] hover:bg-white">{item.name}</button>)}</div>}
             </div>}
             {messages.map((item, index) => (
-              <div key={index} className={item.role === "user" ? "ml-auto max-w-[88%] rounded-3xl rounded-br-lg bg-[#e8f5f2] px-4 py-3 text-sm leading-6 text-[#18322e] sm:max-w-[78%]" : "max-w-[96%] text-sm leading-7 text-[#263b37] sm:max-w-[90%]"}>
+              <div key={index} className={item.role === "user" ? "ml-auto max-w-[88%] rounded-[26px] rounded-br-md bg-[#dff3e5] px-5 py-3.5 text-sm leading-6 text-[#18322e] shadow-sm sm:max-w-[78%]" : "max-w-[96%] rounded-[26px] border border-[#e7ece7] bg-white px-4 py-4 text-sm leading-7 text-[#263b37] shadow-[0_5px_22px_rgba(24,48,31,.035)] sm:max-w-[94%]"}>
                 <p className="whitespace-pre-wrap">{item.content}</p>
                 {item.role === "assistant" && item.productIds?.length ? (
                   <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -132,9 +132,9 @@ export default function Storefront() {
                       if (!product) return null;
                       const quantity = cart[product.id]?.quantity ?? 0;
                       return (
-                        <article key={product.id} className="min-w-0 overflow-hidden rounded-2xl border border-[#e5eeec] bg-white">
+                        <article key={product.id} className="min-w-0 overflow-hidden rounded-[22px] border border-[#e5eeec] bg-white shadow-[0_4px_15px_rgba(24,48,31,.04)] transition hover:border-[#c4ddd0]">
                           <div className="flex gap-3 p-3">
-                            {product.image_path ? <img src={product.image_path} alt={product.name} loading="lazy" decoding="async" className="h-20 w-20 shrink-0 rounded-xl bg-[#f1f8f6] object-cover" /> : <div className="grid h-20 w-20 shrink-0 place-items-center rounded-xl bg-[#f1f8f6] text-2xl font-bold">P</div>}
+                            {product.image_path ? <img src={product.image_path} alt={product.name} loading="lazy" decoding="async" className="h-24 w-24 shrink-0 rounded-[16px] bg-[#f1f8f6] object-cover" /> : <div className="grid h-20 w-20 shrink-0 place-items-center rounded-xl bg-[#f1f8f6] text-2xl font-bold">P</div>}
                             <div className="min-w-0 flex-1 py-1">
                               <h3 className="line-clamp-2 text-xs font-semibold leading-5">{product.name}</h3>
                               <p className="mt-1 text-sm font-bold">₹{Number(product.price).toLocaleString("en-IN")} <span className="text-[10px] font-normal text-[#85938f]">/ {product.unit}</span></p>
@@ -143,7 +143,7 @@ export default function Storefront() {
                           </div>
                           {product.stock > 0 && <div className="flex items-center justify-between border-t border-[#edf2f1] px-3 py-2">
                             <span className="text-[10px] text-[#81918e]">{quantity > 0 ? `Subtotal ₹${(Number(product.price) * quantity).toFixed(2)}` : "Add to cart"}</span>
-                            {quantity === 0 ? <button onClick={() => changeQuantity(product, 1)} className="rounded-full bg-[#dff4ef] px-4 py-1.5 text-[11px] font-bold text-[#176c60]">Add +</button> :
+                            {quantity === 0 ? <button onClick={() => changeQuantity(product, 1)} className="rounded-full bg-[#16803d] px-4 py-2 text-[11px] font-bold text-white transition hover:bg-[#126b32]">Add +</button> :
                               <div className="flex items-center gap-3 rounded-full bg-[#eaf6f3] px-3 py-1"><button onClick={() => changeQuantity(product, -1)} aria-label={`Decrease ${product.name}`}>−</button><span className="min-w-3 text-center text-xs font-bold">{quantity}</span><button onClick={() => changeQuantity(product, 1)} disabled={quantity >= product.stock} aria-label={`Increase ${product.name}`} className="disabled:opacity-40">+</button></div>}
                           </div>}
                         </article>
@@ -157,10 +157,10 @@ export default function Storefront() {
             {error && <p className="text-xs text-amber-700">{error}</p>}
           </div>
 
-          <div className="sticky bottom-0 bg-[#fbfdfd] pb-3 pt-2 sm:pb-5">
-            <form onSubmit={sendMessage} className="flex items-center gap-2 rounded-[26px] border border-[#dfe9e7] bg-white p-2 shadow-[0_4px_20px_rgba(20,60,55,.06)]">
+          <div className="sticky bottom-0 bg-[#f6f8f6] pb-3 pt-3 sm:pb-5">
+            <form onSubmit={sendMessage} className="flex items-center gap-2 rounded-[30px] border border-[#dfe9e7] bg-white p-2.5 shadow-[0_8px_30px_rgba(20,60,55,.08)]">
               <input value={message} onChange={(event) => setMessage(event.target.value)} maxLength={1200} placeholder="Message AWA AI…" className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm outline-none placeholder:text-[#9aa8a4]" aria-label="Your message" />
-              <button disabled={loading || !message.trim()} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#087f7b] text-lg text-white disabled:opacity-35" aria-label="Send message">↑</button>
+              <button disabled={loading || !message.trim()} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#16803d] text-lg text-white shadow-sm transition hover:bg-[#126b32] disabled:opacity-35" aria-label="Send message">↑</button>
             </form>
             <p className="mt-2 text-center text-[10px] text-[#9aa7a4]">AWA AI can make mistakes. Check product details before ordering.</p>
           </div>
