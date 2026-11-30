@@ -22,7 +22,7 @@ export default function Storefront() {
   const [loading, setLoading] = useState(false);
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [error, setError] = useState("");
-  const [showCart, setShowCart] = useState(false);\n  const [cartReady, setCartReady] = useState(false);\n\n  useEffect(() => {\n    try { const saved = localStorage.getItem("praymart-cart-v1"); if (saved) { const parsed = JSON.parse(saved); if (parsed && typeof parsed === "object") setCart(parsed); } } catch {}\n    setCartReady(true);\n  }, []);\n\n  useEffect(() => { if (cartReady) { try { localStorage.setItem("praymart-cart-v1", JSON.stringify(cart)); } catch {} } }, [cart, cartReady]);
+  const [showCart, setShowCart] = useState(false);\n  const [previewImage, setPreviewImage] = useState<string | null>(null);\n  const [cartReady, setCartReady] = useState(false);\n\n  useEffect(() => {\n    try { const saved = localStorage.getItem("praymart-cart-v1"); if (saved) { const parsed = JSON.parse(saved); if (parsed && typeof parsed === "object") setCart(parsed); } } catch {}\n    setCartReady(true);\n  }, []);\n\n  useEffect(() => { if (cartReady) { try { localStorage.setItem("praymart-cart-v1", JSON.stringify(cart)); } catch {} } }, [cart, cartReady]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -131,23 +131,13 @@ export default function Storefront() {
                       const product = productMap.get(id);
                       if (!product) return null;
                       const quantity = cart[product.id]?.quantity ?? 0;
-                      return (
-                        <article key={product.id} className="min-w-0 overflow-hidden rounded-[22px] border border-[#e5eeec] bg-white shadow-[0_4px_15px_rgba(24,48,31,.04)] transition hover:border-[#c4ddd0]">
-                          <div className="flex gap-3 p-3">
-                            {product.image_path ? <img src={product.image_path} alt={product.name} loading="lazy" decoding="async" className="h-24 w-24 shrink-0 rounded-[16px] bg-[#f1f8f6] object-cover" /> : <div className="grid h-20 w-20 shrink-0 place-items-center rounded-xl bg-[#f1f8f6] text-2xl font-bold">P</div>}
-                            <div className="min-w-0 flex-1 py-1">
-                              <h3 className="line-clamp-2 text-xs font-semibold leading-5">{product.name}</h3>
-                              <p className="mt-1 text-sm font-bold">₹{Number(product.price).toLocaleString("en-IN")} <span className="text-[10px] font-normal text-[#85938f]">/ {product.unit}</span></p>
-                              <span className={`text-[10px] ${product.stock > 0 ? "text-emerald-700" : "text-rose-600"}`}>{product.stock > 0 ? "In stock" : "Out of stock"}</span>
-                            </div>
-                          </div>
-                          {product.stock > 0 && <div className="flex items-center justify-between border-t border-[#edf2f1] px-3 py-2">
-                            <span className="text-[10px] text-[#81918e]">{quantity > 0 ? `Subtotal ₹${(Number(product.price) * quantity).toFixed(2)}` : "Add to cart"}</span>
-                            {quantity === 0 ? <button onClick={() => changeQuantity(product, 1)} className="rounded-full bg-[#16803d] px-4 py-2 text-[11px] font-bold text-white transition hover:bg-[#126b32]">Add +</button> :
-                              <div className="flex items-center gap-3 rounded-full bg-[#eaf6f3] px-3 py-1"><button onClick={() => changeQuantity(product, -1)} aria-label={`Decrease ${product.name}`}>−</button><span className="min-w-3 text-center text-xs font-bold">{quantity}</span><button onClick={() => changeQuantity(product, 1)} disabled={quantity >= product.stock} aria-label={`Increase ${product.name}`} className="disabled:opacity-40">+</button></div>}
-                          </div>}
-                        </article>
-                      );
+                      return <article key={product.id} className="group overflow-hidden rounded-2xl border border-[#e2ebe5] bg-white shadow-[0_6px_24px_rgba(20,50,30,.06)] transition hover:shadow-lg">
+                        <div className="flex gap-3 p-3 sm:p-4">
+                          {product.image_path ? <button type="button" onClick={() => setPreviewImage(product.image_path)} className="relative h-28 w-28 shrink-0 overflow-hidden rounded-xl bg-[#f4f7f2] sm:h-32 sm:w-32"><img src={product.image_path} alt={product.name} loading="lazy" className="h-full w-full object-cover transition group-hover:scale-105"/><span className="absolute bottom-1 right-1 rounded-full bg-black/55 px-2 py-1 text-[9px] text-white">View</span></button> : <div className="grid h-28 w-28 place-items-center rounded-xl bg-[#f1f8f6] text-2xl font-bold">P</div>}
+                          <div className="min-w-0 flex-1 py-1"><h3 className="line-clamp-2 text-sm font-bold leading-5 text-[#20362c]">{product.name}</h3><p className="mt-2 text-base font-extrabold">₹{Number(product.price).toLocaleString("en-IN")} <span className="text-xs font-medium text-[#85938f]">/ {product.unit}</span></p><span className={`mt-1 inline-flex text-xs ${product.stock > 0 ? "text-emerald-700" : "text-rose-600"}`}>{product.stock > 0 ? "● In stock" : "● Out of stock"}</span></div>
+                        </div>
+                        <div className="flex items-center justify-between border-t border-[#edf2f1] bg-[#fbfdfb] px-3 py-3"><span className="text-xs text-[#73857b]">{quantity > 0 ? `₹${(Number(product.price) * quantity).toFixed(2)} total` : "Quantity"}</span>{product.stock > 0 ? <div className="flex items-center gap-2 rounded-full border bg-white p-1 shadow-sm"><button onClick={() => changeQuantity(product,-1)} disabled={!quantity} className="grid h-8 w-8 place-items-center rounded-full bg-[#f0f5f0] text-lg disabled:opacity-30">−</button><span className="min-w-5 text-center text-sm font-bold">{quantity}</span><button onClick={() => changeQuantity(product,1)} disabled={quantity>=product.stock} className="grid h-8 w-8 place-items-center rounded-full bg-[#16803d] text-lg text-white disabled:opacity-30">+</button></div> : <span className="text-xs text-rose-600">Unavailable</span>}</div>
+                      </article>;
                     })}
                   </div>
                 ) : null}
