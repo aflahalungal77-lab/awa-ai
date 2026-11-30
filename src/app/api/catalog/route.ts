@@ -9,7 +9,7 @@ export async function GET() {
     const [{ data: categories, error: categoryError }, { data: products, error: productError }, { data: settings }] =
       await Promise.all([
         supabase.from("categories").select("id,name,slug,description").eq("is_active", true).order("sort_order"),
-        supabase.from("products").select("id,category_id,name,slug,description,price,unit,stock,image_path,tags")
+        supabase.from("products").select("id,category_id,name,slug,description,price,unit,stock,image_path,tags,rating,rating_count")
           .eq("is_available", true).order("sort_order"),
         supabase.from("business_settings").select("business_name,whatsapp_number,min_order_amount").eq("id", 1).maybeSingle(),
       ]);
